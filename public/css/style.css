@@ -981,3 +981,13 @@ body.game-over #dist, body.game-over #distM, body.game-over #score { visibility:
 .chip-btn.signin { background: var(--accent); color: #2a1404; border: 0; font-weight: 800; letter-spacing: .5px; box-shadow: 0 4px 0 #b8691a, 0 8px 20px rgba(255,184,77,.3); }
 .chip-btn.signin:hover { transform: translateY(-1px); }
 .chip-btn.signin .dot { display: none; }
+
+/* How to play: how points are worked out */
+.how-score { margin: 12px auto 0; max-width: 420px; padding: 10px 14px; border-radius: 14px; background: #0b1020; border: 1px solid #1d2740; }
+.hsc-title { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--teal, #3fd0c9); margin-bottom: 6px; }
+.hsc-row { display: grid; grid-template-columns: 1fr auto 90px; gap: 10px; align-items: baseline; padding: 4px 0; font-size: 14px; }
+.hsc-row b { text-align: right; font-family: 'Bungee', Impact, sans-serif; color: var(--ink, #fff); font-size: 15px; }
+.hsc-op { color: var(--muted, #9db0c8); font-weight: 700; font-size: 13px; }
+.hsc-total { border-top: 1px solid #1d2740; margin-top: 4px; padding-top: 8px; }
+.hsc-total b { color: #ffcf4d; }
+.hsc-note { margin-top: 6px; font-size: 12px; color: var(--muted, #9db0c8); }
