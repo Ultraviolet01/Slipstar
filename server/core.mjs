@@ -262,7 +262,7 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
   // Look at running builds when the list is asked for (no timers in the server): at most once per 8 s per build.
   async function refresh(list) {
     for (const w of list) {
-      if (!ACTIVE.has(w.status) || !w.taskId || now() - (w.checkedAt || 0) < 8000) continue;
+      if (!ACTIVE.has(w.status) || !w.taskId || now() - (w.checkedAt || 0) < 10000) continue;
       try {
         const j = await agentApi("GET", "/agent_runners/" + encodeURIComponent(w.taskId));
         const status = mapStatus(j.state || j.status || j.task?.state || j.task?.status);

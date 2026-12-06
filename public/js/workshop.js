@@ -170,7 +170,7 @@
       renderList(); renderBank();
     } catch (e) { if ($("workshopPanel").classList.contains("show")) D.setStatus($("wsStatus"), e.offline ? "The server isn't reachable from here. The workshop works on the deployed site." : e.message, "err"); }
     if (data && data.signedIn && data.wishes.some(active)) {
-      timer = setTimeout(refresh, 6000);
+      timer = setTimeout(refresh, 12000);
       if ($("workshopPanel").classList.contains("show")) ticker = setInterval(tick, 500);
     }
   }

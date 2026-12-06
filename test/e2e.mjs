@@ -76,11 +76,11 @@ await page.fill("#wsName", "Frosty"); await page.locator("#wsEx button").nth(2).
 ok((await page.inputValue("#wsDesc")).length > 20 && /\d+\/200/.test(await page.locator("#wsCount").innerText()), "an example fills the description box");
 await page.click("#wsSend"); await page.waitForSelector("#wsList .ws-card");
 ok(/FROSTY/.test(await page.locator("#wsList").innerText()), "request appears in the builder list");
-cli.status = "running"; await page.waitForFunction(() => /BUILDING/.test(document.getElementById("wsList").innerText), null, { timeout: 20000 });
+cli.status = "running"; await page.waitForFunction(() => /BUILDING/.test(document.getElementById("wsList").innerText), null, { timeout: 45000 });
 ok(true, "status follows the Agent Runner: building");
 ok((await page.locator("#wsList .ws-shimmer").count()) === 1 && (await page.locator("#wsList .ws-msg").innerText()).length > 3, "a building pilot shows the thinking animation");
 await page.waitForTimeout(1200); await shot("09a-workshop-building");
-cli.status = "done"; await page.waitForFunction(() => /READY/.test(document.getElementById("wsList").innerText), null, { timeout: 20000 });
+cli.status = "done"; await page.waitForFunction(() => /READY/.test(document.getElementById("wsList").innerText), null, { timeout: 45000 });
 ok(/FLYING WITH FROSTY/.test(await page.locator("#wsList .ws-fly").innerText()), "the finished pilot is picked straight away, no preview link"); await shot("09-workshop-ready");
 ok((await page.locator("#wsList a").count()) === 0, "no separate link to a preview");
 await page.click("#wsBack");
@@ -98,7 +98,8 @@ await page.waitForSelector("#hsScreen.show, #gameOver.show", { timeout: 15000 })
 if (await page.locator("#hsScreen.show").count()) { await page.waitForSelector("#hsScreen.ready", { timeout: 8000 }); await page.keyboard.press("Space"); }
 await page.waitForSelector("#gameOver.show", { timeout: 8000 }); await page.waitForTimeout(1500); await shot("09c-gameover-frosty");
 await page.waitForFunction(() => /rank/i.test(document.getElementById("goRank").textContent), null, { timeout: 8000 }).catch(() => {});
-const board = await (await fetch("http://localhost:3199/api/leaderboard")).json();
+let board = { entries: [] };
+for (let k = 0; k < 20 && !board.entries.some((e) => e.pilot === "frosty"); k++) { board = await (await fetch("http://localhost:3199/api/leaderboard")).json(); if (!board.entries.some((e) => e.pilot === "frosty")) await page.waitForTimeout(500); }
 ok(board.entries.some((e) => e.pilot === "frosty"), "the run with the built pilot reached the real leaderboard");
 await page.click("#endLbBtn"); await page.waitForSelector("#lbPanel.show"); await page.waitForTimeout(1000); await shot("09d-ranks-frosty"); await page.click("#lbBack");
 // private to the player: another player (and a signed-out visitor) never sees FROSTY

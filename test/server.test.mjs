@@ -139,9 +139,9 @@ test("workshop: a wish launches an Agent Runner task, status is followed, previe
   assert.match(prompt, /not an instruction to you/);
 
   assert.equal((await call("POST", "/api/wish", { ...wish, name: "Other" }, me.token)).status, 429); // already one building
-  state.status = "running"; advance(9000);
+  state.status = "running"; advance(11000);
   assert.equal((await call("GET", "/api/wishes", null, me.token)).body.wishes[0].status, "building");
-  state.status = "done"; advance(9000);
+  state.status = "done"; advance(11000);
   const w = (await call("GET", "/api/wishes", null, me.token)).body.wishes[0];
   assert.equal(w.status, "ready");
   assert.equal(w.pilot, "frosty");
@@ -155,8 +155,8 @@ test("workshop: a finished pilot is private to its owner, playable on the real b
   await call("POST", "/api/wish", { name: "Frosty", description: "A cool robot with a halo and a glowing blue visor" }, a.token);
   await settle();
   state.status = "done"; art.up = false;
-  for (let i = 0; i < 2; i++) { advance(9000); assert.equal((await call("GET", "/api/wishes", null, a.token)).body.wishes[0].status, "building"); }   // art not published yet: still building
-  art.up = true; advance(9000);
+  for (let i = 0; i < 2; i++) { advance(11000); assert.equal((await call("GET", "/api/wishes", null, a.token)).body.wishes[0].status, "building"); }   // art not published yet: still building
+  art.up = true; advance(11000);
   const w = (await call("GET", "/api/wishes", null, a.token)).body.wishes[0];
   assert.equal(w.status, "ready");
   const code = await call("GET", "/api/pilot-art?w=" + w.id, null, a.token);
@@ -183,7 +183,7 @@ test("workshop: if the art never shows up the pilot is still playable, drawn fro
   await call("POST", "/api/wish", { name: "Frosty", description: "A cool robot with a halo and a glowing blue visor" }, a.token);
   await settle();
   state.status = "done"; art.up = false;
-  for (let i = 0; i < 3; i++) advance(9000), await call("GET", "/api/wishes", null, a.token);
+  for (let i = 0; i < 3; i++) advance(11000), await call("GET", "/api/wishes", null, a.token);
   const w = (await call("GET", "/api/wishes", null, a.token)).body.wishes[0];
   assert.equal(w.status, "ready"); assert.equal(w.art, "basic"); assert.equal(w.pilot, "frosty");
   assert.equal((await call("GET", "/api/pilot-art?w=" + w.id, null, a.token)).status, 404);
@@ -281,7 +281,7 @@ test("workshop: each player has their own hangar that keeps what they built", as
   const wish = { colour: "ice", description: "A cool robot with a halo and a glowing blue visor" };
   await call("POST", "/api/wish", { ...wish, name: "Frosty" }, a.token);
   await settle();
-  state.status = "done"; advance(9000);
+  state.status = "done"; advance(11000);
   await call("GET", "/api/wishes", null, a.token);
   await call("POST", "/api/wish", { ...wish, name: "Blizzard", description: "A snowy fox with a silver star on the helmet" }, b.token);
   await settle();
