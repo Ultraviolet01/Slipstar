@@ -263,13 +263,14 @@
   <div class="wrap">
     <div class="row"><button id="wsBack" class="ghost">Back</button></div>
     <h2>Pilot Workshop</h2>
-    <div class="status">Ask for a brand new pilot. A Netlify Agent Runner writes it into the game, and you can fly it from its preview.</div>
+    <div class="status">Describe a brand new pilot in your own words. A Netlify Agent Runner draws it for you, then you can fly with it.</div>
     <div class="ws-grid">
       <form id="wsForm" class="card">
         <canvas id="wsPreview" width="256" height="256"></canvas>
         <label class="ws-l">Name<input id="wsName" maxlength="10" autocomplete="off" spellcheck="false" placeholder="FROSTY"></label>
-        <div class="ws-l">Accessory<div id="wsAcc" class="ws-ch"></div></div>
-        <label class="ws-l">Vibe<select id="wsVibe"></select></label>
+        <label class="ws-l">Describe your pilot<textarea id="wsDesc" rows="4" maxlength="200" spellcheck="true" placeholder="A sleepy panda in a round white helmet with a bamboo antenna and a green scarf"></textarea></label>
+        <div class="ws-count"><span>Say how it looks: hat, face, outfit, colours, style.</span><span id="wsCount">0/200</span></div>
+        <div class="ws-l">Need an idea? Tap one<div id="wsEx" class="ws-ex"></div></div>
         <button id="wsSend" type="submit">Ask the builder</button>
         <div id="wsStatus" class="status"></div>
       </form>

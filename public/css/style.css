@@ -1039,3 +1039,10 @@ body.game-over #dist, body.game-over #distM, body.game-over #score { visibility:
 .bank-card b { font: 16px 'Bungee', Impact, sans-serif; letter-spacing: 1px; }
 .bank-card small { opacity: .7; }
 .bank-card button { margin-top: 6px; }
+
+.ws-l textarea { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.06); color: inherit; font: inherit; resize: vertical; min-height: 84px; }
+.ws-count { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; opacity: .7; margin: 4px 0 8px; }
+.ws-ex { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.ws-ex button { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.ws-ex button:hover { border-color: var(--accent); }
+.ws-desc { margin-top: 4px; font-size: 12px; opacity: .65; font-style: italic; }

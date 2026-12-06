@@ -8,7 +8,7 @@
   const mine = new Map();   // pilots of the signed-in player loaded into the game: id -> wish
   let seenActive = new Set();
   const $ = id => document.getElementById(id);
-  const pick = { accessory: "antenna", vibe: null };
+  const accessoryOf = text => (data && data.accessories.find(a => new RegExp("\\b" + a, "i").test(text))) || "antenna";
   // Same rule as the server: the colour comes from the name
   const colourFor = name => { const k = Object.keys(data.colours); return k[[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % k.length]; };
   const STATUS = { queued: "WAITING", building: "BUILDING", ready: "READY", failed: "FAILED" };
@@ -17,23 +17,21 @@
     const name = ($("wsName").value || "NEW").toUpperCase();
     const c = data && data.colours[colourFor(name)];
     if (!c) return;
-    const spec = Object.assign({ name, accessory: pick.accessory }, c);
+    const spec = Object.assign({ name, accessory: accessoryOf($("wsDesc").value) }, c);
     const cv = $("wsPreview"), g = cv.getContext("2d");
     g.clearRect(0, 0, 256, 256); g.drawImage(D.Art.previewCanvas(spec), 0, 0);
   }
   function buildForm() {
-    pick.vibe = pick.vibe || data.vibes[0];
-    $("wsAcc").innerHTML = "";
-    data.accessories.forEach(a => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "ws-c"; b.textContent = a; b.setAttribute("aria-pressed", String(a === pick.accessory));
-      b.onclick = () => { pick.accessory = a; buildForm(); }; $("wsAcc").appendChild(b);
+    $("wsEx").innerHTML = "";
+    (data.examples || []).forEach(t => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = t;
+      b.onclick = () => { $("wsDesc").value = t; countDesc(); preview(); }; $("wsEx").appendChild(b);
     });
-    $("wsVibe").innerHTML = data.vibes.map(v => "<option>" + D.esc(v) + "</option>").join("");
-    $("wsVibe").value = pick.vibe;
     $("wsSend").disabled = !data.enabled;
     if (!data.enabled) D.setStatus($("wsStatus"), "The workshop is closed right now.", "err");
     preview();
   }
+  const countDesc = () => { $("wsCount").textContent = $("wsDesc").value.length + "/200"; };
   // What the builder seems to be doing while it works: the lines rotate, like an assistant thinking
   const STEPS = ["Sketching the helmet", "Inking the outlines", "Mixing the colours", "Drawing the face", "Fitting the signature piece",
     "Painting the suit", "Adding the finishing touches", "Matching the rocket", "Taking it for a test flight"];
@@ -118,7 +116,7 @@
       row.className = "ws-card " + w.status;
       const info = document.createElement("div"); info.className = "ws-info";
       let h = '<div class="ws-top"><b>' + D.esc(w.name) + '</b><span class="ws-t ' + D.esc(w.status) + '">' + (STATUS[w.status] || "") + "</span></div>" +
-        "<small>" + D.esc(w.accessory + " · " + w.vibe + " · " + ago(w.at)) + "</small>";
+        "<small>" + D.esc(w.vibe + " · " + ago(w.at)) + "</small>" + (w.desc ? '<div class="ws-desc">' + D.esc(w.desc) + "</div>" : "");
       if (active(w)) {
         h += '<div class="ws-think"><span class="ws-dots"><i></i><i></i><i></i></span><span class="ws-msg" data-at="' + w.at + '"></span><span class="ws-clock" data-at="' + w.at + '"></span></div>' +
           '<div class="ws-shimmer"><i></i></div>';
@@ -170,17 +168,18 @@
       $("bankBack").onclick = () => D.show("menuPanel");
       $("bankBuild").onclick = () => root.SlipWorkshop.open();
       $("wsName").addEventListener("input", () => { $("wsName").value = $("wsName").value.replace(/[^A-Za-z]/g, "").slice(0, 10); preview(); });
-      $("wsVibe").addEventListener("change", () => { pick.vibe = $("wsVibe").value; });
+      $("wsDesc").addEventListener("input", () => { countDesc(); preview(); });
       $("wsForm").addEventListener("submit", async e => {
         e.preventDefault();
         const st = $("wsStatus");
         if (!D.getToken()) { D.setStatus(st, "Sign in with Google first (the chip at the top right of the home screen).", "err"); return; }
         if ($("wsName").value.length < 3) { D.setStatus(st, "Give your pilot a name of 3 to 10 letters.", "err"); return; }
+        if ($("wsDesc").value.trim().length < 12) { D.setStatus(st, "Describe your pilot in a few words, or tap one of the ideas.", "err"); return; }
         $("wsSend").disabled = true;
         try {
-          await D.apiCall("/wish", { name: $("wsName").value, accessory: pick.accessory, vibe: pick.vibe }, D.getToken());
+          await D.apiCall("/wish", { name: $("wsName").value, description: $("wsDesc").value }, D.getToken());
           D.setStatus(st, "Sent! The builder is on it. Watch your hangar.", "ok");
-          $("wsName").value = ""; preview(); refresh();
+          $("wsName").value = ""; $("wsDesc").value = ""; countDesc(); preview(); refresh();
         } catch (err) { D.setStatus(st, err.message, "err"); }
         $("wsSend").disabled = !(data && data.enabled);
       });

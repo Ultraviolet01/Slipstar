@@ -71,8 +71,9 @@ ok(/Smoke_/.test(await page.locator("#lbList").innerText() + await page.locator(
 await page.click("#lbBack");
 
 // Pilot Workshop
-await page.click("#workshopBtn"); await page.waitForSelector("#wsAcc .ws-c");
-await page.fill("#wsName", "Frosty"); await page.locator("#wsAcc .ws-c", { hasText: "halo" }).click(); await shot("08-workshop");
+await page.click("#workshopBtn"); await page.waitForSelector("#wsEx button");
+await page.fill("#wsName", "Frosty"); await page.locator("#wsEx button").nth(2).click(); await shot("08-workshop");
+ok((await page.inputValue("#wsDesc")).length > 20 && /\d+\/200/.test(await page.locator("#wsCount").innerText()), "an example fills the description box");
 await page.click("#wsSend"); await page.waitForSelector("#wsList .ws-card");
 ok(/FROSTY/.test(await page.locator("#wsList").innerText()), "request appears in the builder list");
 cli.status = "running"; await page.waitForFunction(() => /BUILDING/.test(document.getElementById("wsList").innerText), null, { timeout: 20000 });

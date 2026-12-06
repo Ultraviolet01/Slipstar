@@ -5,7 +5,7 @@ import { googleVerifier } from "./google.mjs";
 import Traits from "../public/js/traits.js";
 import Quests from "../public/js/quests.js";
 import { mutate } from "./store.mjs";
-import { WISH_COLOURS, WISH_VIBES, ACCESSORIES, buildPrompt, colourFor, EXISTING_PILOTS } from "./wish.mjs";
+import { WISH_COLOURS, WISH_EXAMPLES, ACCESSORIES, buildPrompt, colourFor, cleanDescription, accessoryFrom, taglineFrom, EXISTING_PILOTS } from "./wish.mjs";
 
 // The game's own distance maths (the same file the browser runs), so the server and the game always agree
 const maxMeters = (seconds) => Traits.maxPossibleMeters(seconds) + 5;
@@ -192,7 +192,7 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
   const WISH_DAILY_CAP = Number(env.WISH_DAILY_CAP || 10);
   const WISH_MAX_ACTIVE = Number(env.WISH_MAX_ACTIVE || 1);
 
-  const publicWish = (w) => ({ id: w.id, name: w.spec.name, colour: w.spec.colour, accessory: w.spec.accessory, vibe: w.spec.vibe,
+  const publicWish = (w) => ({ id: w.id, name: w.spec.name, colour: w.spec.colour, accessory: w.spec.accessory, vibe: w.spec.vibe, desc: w.spec.desc || null,
     by: w.by, status: w.status, pilot: w.status === "ready" ? w.pilotId || null : null, art: w.art || null, note: w.note || null, at: w.at });
 
   function mapStatus(s) {
@@ -282,7 +282,7 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
       list = (await store.read("wishes")).value || [];
     }
     const mine = id ? list.filter((w) => w.owner === id) : [];
-    return { enabled: wishesOn(), signedIn: !!id, serverTime: now(), wishes: mine.slice(0, 50).map(publicWish), accessories: ACCESSORIES, colours: WISH_COLOURS, vibes: WISH_VIBES };
+    return { enabled: wishesOn(), signedIn: !!id, serverTime: now(), wishes: mine.slice(0, 50).map(publicWish), accessories: ACCESSORIES, colours: WISH_COLOURS, examples: WISH_EXAMPLES };
   }
 
   // The drawing code of one of the signed-in player's own pilots (nobody else can read it)
@@ -300,11 +300,11 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
     const b = await body(req);
     const name = clean(b.name).toUpperCase();
     if (!/^[A-Z]{3,10}$/.test(name)) throw new HttpError(400, "A pilot name is 3 to 10 letters");
-    if (!ACCESSORIES.includes(b.accessory)) throw new HttpError(400, "Pick an accessory from the list");
-    if (!WISH_VIBES.includes(b.vibe)) throw new HttpError(400, "Pick a vibe from the list");
+    let desc;
+    try { desc = cleanDescription(b.description); } catch (e) { throw new HttpError(400, e.message); }
     if (EXISTING_PILOTS.includes(name)) throw new HttpError(409, "There is already a pilot called " + name);
     const by = await nameOf(id);
-    const w = { id: crypto.randomBytes(6).toString("hex"), owner: id, by, name, spec: { name, colour: colourFor(name), accessory: b.accessory, vibe: b.vibe }, status: "queued", at: now() };
+    const w = { id: crypto.randomBytes(6).toString("hex"), owner: id, by, name, spec: { name, colour: colourFor(name), accessory: accessoryFrom(desc), vibe: taglineFrom(desc), desc }, status: "queued", at: now() };
     let refused = null;
     await mutate(store, "wishes", (list) => {
       refused = null;
