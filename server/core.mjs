@@ -203,7 +203,7 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
     return "queued";
   }
   // The agent's Deploy Preview, e.g. https://agent-1a2b--slipstar.netlify.app (never the live site itself)
-  const siteName = () => String(env.SITE_NAME || "slipstar").toLowerCase();
+  const siteName = () => String(env.PREVIEW_SITE || env.SITE_NAME || "slipstar").toLowerCase();
   const findPreview = (obj) => {
     const all = JSON.stringify(obj).match(/https:\/\/[A-Za-z0-9-]+--[A-Za-z0-9-]+\.netlify\.(?:app|live)/g) || [];
     return all.find((u) => u.toLowerCase().endsWith("--" + siteName() + ".netlify.app")) || null;
