@@ -131,9 +131,9 @@ test("workshop: a wish launches an Agent Runner task, status is followed, previe
 
   assert.equal((await call("POST", "/api/wish", { ...wish, name: "Other" }, me.token)).status, 429); // already one building
   state.status = "running"; advance(9000);
-  assert.equal((await call("GET", "/api/wishes")).body.wishes[0].status, "building");
+  assert.equal((await call("GET", "/api/wishes", null, me.token)).body.wishes[0].status, "building");
   state.status = "done"; advance(9000);
-  const w = (await call("GET", "/api/wishes")).body.wishes[0];
+  const w = (await call("GET", "/api/wishes", null, me.token)).body.wishes[0];
   assert.equal(w.status, "ready");
   assert.equal(w.preview, "https://deploy-preview-7--holiday.netlify.app/");
 });
@@ -158,7 +158,7 @@ test("workshop: a failing CLI marks the wish failed", async () => {
   const me = await join("acct-Unlucky", "Unlucky");
   await call("POST", "/api/wish", { name: "Frosty", colour: "ice", accessory: "halo", vibe: "Cool as ice" }, me.token);
   await settle();
-  const w = (await call("GET", "/api/wishes")).body.wishes[0];
+  const w = (await call("GET", "/api/wishes", null, me.token)).body.wishes[0];
   assert.equal(w.status, "failed");
 });
 
@@ -220,4 +220,25 @@ test("the Netlify Agent Runners API client sends the token and reports errors", 
   const bad = netlifyApi({ NETLIFY_AUTH_TOKEN: "tok" }, async () => new Response(JSON.stringify({ error: "Not enough credits" }), { status: 402 }));
   await assert.rejects(bad("GET", "/agent_runners/x"), /HTTP 402: Not enough credits/);
   await assert.rejects(netlifyApi({})("GET", "/x"), /NETLIFY_AUTH_TOKEN is not set/);
+});
+
+test("workshop: each player has their own hangar that keeps what they built", async () => {
+  const { call, join, state, advance, settle } = setup();
+  const a = await join("acct-hangar-a", "HangarA");
+  const b = await join("acct-hangar-b", "HangarB");
+  const wish = { colour: "ice", accessory: "halo", vibe: "Cool as ice" };
+  await call("POST", "/api/wish", { ...wish, name: "Frosty" }, a.token);
+  await settle();
+  state.status = "done"; advance(9000);
+  await call("GET", "/api/wishes", null, a.token);
+  await call("POST", "/api/wish", { ...wish, name: "Blizzard", accessory: "star" }, b.token);
+  await settle();
+  const mine = (await call("GET", "/api/wishes", null, a.token)).body;
+  assert.equal(mine.signedIn, true);
+  assert.deepEqual(mine.wishes.map((w) => w.name), ["FROSTY"]);
+  assert.equal(mine.wishes[0].status, "ready");
+  assert.deepEqual((await call("GET", "/api/wishes", null, b.token)).body.wishes.map((w) => w.name), ["BLIZZARD"]);
+  const anon = (await call("GET", "/api/wishes")).body;
+  assert.equal(anon.signedIn, false);
+  assert.deepEqual(anon.wishes, []);
 });

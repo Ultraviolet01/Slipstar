@@ -235,13 +235,16 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
     }
   }
 
-  async function listWishes() {
+  // The signed-in player's hangar: every pilot they have asked for (and their status). Other players' requests are not shown.
+  async function listWishes(req) {
+    const id = who(req);
     let list = (await store.read("wishes")).value || [];
     if (list.some((w) => ACTIVE.has(w.status) && w.taskId)) {
       await refresh(list);
       list = (await store.read("wishes")).value || [];
     }
-    return { enabled: wishesOn(), wishes: list.slice(0, 20).map(publicWish), accessories: ACCESSORIES, colours: WISH_COLOURS, vibes: WISH_VIBES };
+    const mine = id ? list.filter((w) => w.owner === id) : [];
+    return { enabled: wishesOn(), signedIn: !!id, serverTime: now(), wishes: mine.slice(0, 50).map(publicWish), accessories: ACCESSORIES, colours: WISH_COLOURS, vibes: WISH_VIBES };
   }
 
   async function makeWish(req) {
@@ -265,7 +268,7 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
       else if (list.filter((x) => ACTIVE.has(x.status)).length >= WISH_MAX_ACTIVE) refused = new HttpError(429, "The builder is busy, try again in a few minutes");
       else if (day.length >= WISH_DAILY_CAP) refused = new HttpError(429, "The workshop is full for today");
       if (refused) return undefined;
-      return [w, ...list].slice(0, 30);
+      return [w, ...list].slice(0, 300);   // long enough that every player's hangar keeps their pilots
     }, []);
     if (refused) throw refused;
     emit({ type: "wishes" });

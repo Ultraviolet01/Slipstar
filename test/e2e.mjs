@@ -67,12 +67,14 @@ await page.click("#lbBack");
 // Pilot Workshop
 await page.click("#workshopBtn"); await page.waitForSelector("#wsAcc .ws-c");
 await page.fill("#wsName", "Frosty"); await page.locator("#wsAcc .ws-c", { hasText: "halo" }).click(); await shot("08-workshop");
-await page.click("#wsSend"); await page.waitForSelector("#wsList .ws-row");
+await page.click("#wsSend"); await page.waitForSelector("#wsList .ws-card");
 ok(/FROSTY/.test(await page.locator("#wsList").innerText()), "request appears in the builder list");
 cli.status = "running"; await page.waitForFunction(() => /BUILDING/.test(document.getElementById("wsList").innerText), null, { timeout: 20000 });
 ok(true, "status follows the Agent Runner: building");
+ok((await page.locator("#wsList .ws-shimmer").count()) === 1 && (await page.locator("#wsList .ws-msg").innerText()).length > 3, "a building pilot shows the thinking animation");
+await page.waitForTimeout(1200); await shot("09a-workshop-building");
 cli.status = "done"; await page.waitForFunction(() => /READY/.test(document.getElementById("wsList").innerText), null, { timeout: 20000 });
-ok((await page.locator("#wsList a").getAttribute("href")).includes("deploy-preview-3"), "ready request links its deploy preview"); await shot("09-workshop-ready");
+ok((await page.locator("#wsList a.ws-fly").getAttribute("href")).includes("deploy-preview-3"), "ready request links its deploy preview"); await shot("09-workshop-ready");
 await page.click("#wsBack");
 
 // Quests, streak, zones, pickups and lives are the original game's: check they are all still there

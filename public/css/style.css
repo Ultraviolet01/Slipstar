@@ -991,3 +991,41 @@ body.game-over #dist, body.game-over #distM, body.game-over #score { visibility:
 .hsc-total { border-top: 1px solid #1d2740; margin-top: 4px; padding-top: 8px; }
 .hsc-total b { color: #ffcf4d; }
 .hsc-note { margin-top: 6px; font-size: 12px; color: var(--muted, #9db0c8); }
+
+/* Pilot Workshop: the player's hangar and the "being built" animation */
+.ws-sub { font-size: 13px; opacity: .7; margin: -4px 0 8px; }
+.ws-list { display: flex; flex-direction: column; gap: 10px; }
+.ws-card { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+.ws-card.building, .ws-card.queued { border-color: rgba(255,210,77,.55); box-shadow: 0 0 0 0 rgba(255,210,77,.35); animation: wsGlow 2.4s ease-in-out infinite; }
+.ws-card.ready { border-color: rgba(94,240,192,.45); }
+.ws-card.failed { border-color: rgba(255,107,107,.45); }
+.ws-art { position: relative; flex: 0 0 76px; width: 76px; height: 76px; border-radius: 12px; overflow: hidden; background: #0b1020; border: 1px solid rgba(255,255,255,.1); }
+.ws-thumb { width: 100%; height: 100%; display: block; }
+.ws-card.building .ws-thumb, .ws-card.queued .ws-thumb { filter: grayscale(.6) brightness(.8); animation: wsPulse 1.6s ease-in-out infinite; }
+.ws-scan { position: absolute; left: 0; right: 0; top: 0; height: 26px; background: linear-gradient(180deg, transparent, rgba(94,240,192,.45), transparent); animation: wsScan 1.8s linear infinite; }
+.ws-info { flex: 1; min-width: 0; }
+.ws-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ws-top b { font-size: 17px; }
+.ws-info small { display: block; opacity: .7; margin-top: 2px; }
+.ws-fly { display: inline-block; margin-top: 6px; color: #5ef0c0; font-weight: 700; }
+.ws-note { margin-top: 6px; font-size: 13px; color: #ffb3b3; }
+.ws-think { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: #ffe08a; }
+.ws-msg { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-msg.swap { animation: wsSwap .45s ease-out; }
+.ws-clock { opacity: .75; font-variant-numeric: tabular-nums; }
+.ws-dots { display: inline-flex; gap: 3px; }
+.ws-dots i { width: 6px; height: 6px; border-radius: 50%; background: #ffd24d; animation: wsDot 1.1s ease-in-out infinite; }
+.ws-dots i:nth-child(2) { animation-delay: .15s; }
+.ws-dots i:nth-child(3) { animation-delay: .3s; }
+.ws-shimmer { height: 5px; margin-top: 7px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.ws-shimmer i { display: block; height: 100%; width: 40%; border-radius: 99px; background: linear-gradient(90deg, transparent, #ffd24d, #5ef0c0, transparent); animation: wsSlide 1.5s ease-in-out infinite; }
+.ws-t.queued { background: rgba(255,255,255,.18); }
+.ws-card.ready .ws-t { animation: wsPop .5s ease-out; }
+@keyframes wsDot { 0%, 80%, 100% { transform: translateY(0); opacity: .35; } 40% { transform: translateY(-5px); opacity: 1; } }
+@keyframes wsSlide { 0% { transform: translateX(-120%); } 100% { transform: translateX(300%); } }
+@keyframes wsScan { 0% { transform: translateY(-30px); } 100% { transform: translateY(80px); } }
+@keyframes wsPulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes wsGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,210,77,.0); } 50% { box-shadow: 0 0 18px 2px rgba(255,210,77,.25); } }
+@keyframes wsSwap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes wsPop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ws-card, .ws-thumb, .ws-scan, .ws-dots i, .ws-shimmer i, .ws-msg { animation: none !important; } }
