@@ -8,14 +8,15 @@ function setup(extra = {}, startAt = 1_700_000_000_000) {
   let t = startAt;
   const calls = [];
   const state = { status: "new" };
-  const runCli = async (args) => {
-    calls.push(args);
-    if (args[0] === "agents:create") return JSON.stringify({ id: "task_1", state: "new" });
-    if (args[0] === "agents:show") return JSON.stringify({ id: "task_1", state: state.status, result: { deploy_url: "https://deploy-preview-7--holiday.netlify.app/" } });
-    throw new Error("unexpected " + args[0]);
+  // Fake Netlify Agent Runners API: records each call as [method, path, body]
+  const agentApi = async (method, path, body) => {
+    calls.push([method, path, body]);
+    if (method === "POST" && path.startsWith("/agent_runners")) return { id: "task_1", state: "new" };
+    if (method === "GET" && path.startsWith("/agent_runners/")) return { id: "task_1", state: state.status, result: { deploy_url: "https://deploy-preview-7--holiday.netlify.app/" } };
+    throw new Error("unexpected " + method + " " + path);
   };
   const pending = [];
-  const app = createApp({ store: memoryStore(), secret: "s3cret", now: () => t, runCli, env: {}, waitUntil: (p) => pending.push(p), verifyGoogle: async (c) => { if (!c) throw Object.assign(new Error("That sign-in was not valid"), { status: 401 }); return { sub: c }; }, ...extra });
+  const app = createApp({ store: memoryStore(), secret: "s3cret", now: () => t, agentApi, env: { WISH_PROJECT: "site-123" }, waitUntil: (p) => pending.push(p), verifyGoogle: async (c) => { if (!c) throw Object.assign(new Error("That sign-in was not valid"), { status: 401 }); return { sub: c }; }, ...extra });
   const call = async (method, path, body, token) => {
     const r = await app.handle(new Request("http://x" + path, { method, headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, body: body ? JSON.stringify(body) : undefined }));
     return { status: r.status, body: await r.json() };
@@ -118,10 +119,11 @@ test("workshop: a wish launches an Agent Runner task, status is followed, previe
   const made = await call("POST", "/api/wish", wish, me.token);
   assert.equal(made.status, 200);
   await settle();
-  const create = calls.find((c) => c[0] === "agents:create");
-  assert.ok(create, "agents:create was run");
-  assert.ok(create.includes("--json"));
-  const prompt = create[create.indexOf("-p") + 1];
+  const create = calls.find((c) => c[0] === "POST" && c[1].startsWith("/agent_runners"));
+  assert.ok(create, "an Agent Runner task was created");
+  assert.equal(create[1], "/agent_runners?site_id=site-123");
+  assert.equal(create[2].agent, "claude");
+  const prompt = create[2].prompt;
   assert.match(prompt, /art\.js/);
   assert.match(prompt, /name: "FROSTY"/);
   assert.ok(prompt.includes(`suitDark: "${WISH_COLOURS[colourFor("FROSTY")].suitDark}"`), "colour comes from the name");
@@ -152,7 +154,7 @@ test("workshop: only fixed choices are accepted, duplicates and busy builder ref
 });
 
 test("workshop: a failing CLI marks the wish failed", async () => {
-  const { call, join, settle } = setup({ runCli: async () => { throw new Error("not logged in"); } });
+  const { call, join, settle } = setup({ agentApi: async () => { throw new Error("HTTP 401: Unauthorized"); } });
   const me = await join("acct-Unlucky", "Unlucky");
   await call("POST", "/api/wish", { name: "Frosty", colour: "ice", accessory: "halo", vibe: "Cool as ice" }, me.token);
   await settle();
@@ -207,4 +209,15 @@ test("streak: 3 days in a row banks 1 life, 6 days +2, saved to the account; a m
   const q = await fullDay();
   assert.equal(q.rec.streak.count, 1);
   assert.equal(q.rec.lives, 1);
+});
+
+test("the Netlify Agent Runners API client sends the token and reports errors", async () => {
+  const { netlifyApi } = await import("../server/core.mjs");
+  const seen = [];
+  const ok = netlifyApi({ NETLIFY_AUTH_TOKEN: "tok" }, async (url, init) => { seen.push([url, init.method, init.headers.authorization, init.body]); return new Response(JSON.stringify({ id: "abc" }), { status: 201 }); });
+  assert.deepEqual(await ok("POST", "/agent_runners?site_id=s1", { prompt: "p", agent: "claude" }), { id: "abc" });
+  assert.deepEqual(seen[0], ["https://api.netlify.com/api/v1/agent_runners?site_id=s1", "POST", "Bearer tok", JSON.stringify({ prompt: "p", agent: "claude" })]);
+  const bad = netlifyApi({ NETLIFY_AUTH_TOKEN: "tok" }, async () => new Response(JSON.stringify({ error: "Not enough credits" }), { status: 402 }));
+  await assert.rejects(bad("GET", "/agent_runners/x"), /HTTP 402: Not enough credits/);
+  await assert.rejects(netlifyApi({})("GET", "/x"), /NETLIFY_AUTH_TOKEN is not set/);
 });

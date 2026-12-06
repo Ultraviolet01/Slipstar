@@ -1,7 +1,6 @@
 // The whole backend, independent of where it runs: handle(Request) -> Response.
 // netlify/server/index.mjs runs it on Netlify Server, server/dev.mjs runs it locally.
 import crypto from "node:crypto";
-import { execFile } from "node:child_process";
 import { googleVerifier } from "./google.mjs";
 import Traits from "../public/js/traits.js";
 import Quests from "../public/js/quests.js";
@@ -22,17 +21,26 @@ const BOARD_SIZE = 50;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
-// Runs the Netlify CLI (Agent Runners are driven through `netlify agents:*`). No shell, fixed argument list.
-export function cliRunner(env = process.env) {
-  return (args) => new Promise((resolve, reject) => {
-    execFile(env.NETLIFY_BIN || "netlify", args, { timeout: 60_000, maxBuffer: 2_000_000, env }, (err, stdout, stderr) => {
-      if (err) return reject(new Error((stderr || err.message).toString().slice(0, 300)));
-      resolve(stdout.toString());
+// Netlify's Agent Runners API (the same calls `netlify agents:create` and `agents:show` make). Plain HTTPS, so it works inside
+// Netlify Server, where there is no CLI. Authenticated with the NETLIFY_AUTH_TOKEN variable.
+export function netlifyApi(env = process.env, fetchImpl = fetch) {
+  return async (method, path, body) => {
+    if (!env.NETLIFY_AUTH_TOKEN) throw new Error("NETLIFY_AUTH_TOKEN is not set");
+    const res = await fetchImpl("https://api.netlify.com/api/v1" + path, {
+      method,
+      headers: { authorization: "Bearer " + env.NETLIFY_AUTH_TOKEN, "content-type": "application/json", "user-agent": "slipstar-workshop" },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(20_000),
     });
-  });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch {}
+    if (!res.ok) throw new Error("HTTP " + res.status + (data && (data.error || data.message) ? ": " + String(data.error || data.message).slice(0, 120) : ""));
+    return data;
+  };
 }
 
-export function createApp({ store, secret, now = Date.now, runCli = cliRunner(), env = process.env, waitUntil = (p) => p.catch(() => {}), verifyGoogle }) {
+export function createApp({ store, secret, now = Date.now, env = process.env, agentApi = netlifyApi(env), waitUntil = (p) => p.catch(() => {}), verifyGoogle }) {
   if (!secret) throw new Error("SESSION_SECRET is required");
   verifyGoogle = verifyGoogle || googleVerifier({ clientId: env.GOOGLE_CLIENT_ID, now });
   const listeners = new Set();
@@ -193,7 +201,7 @@ export function createApp({ store, secret, now = Date.now, runCli = cliRunner(),
     const m = JSON.stringify(obj).match(/https:\/\/[A-Za-z0-9.-]+\.netlify\.(?:app|live)[^"\\\s]*/);
     return m ? m[0] : null;
   };
-  const project = () => (env.WISH_PROJECT || env.SITE_NAME ? ["--project", env.WISH_PROJECT || env.SITE_NAME] : []);
+  const siteId = () => env.WISH_PROJECT || env.SITE_ID || "";
 
   async function patchWish(id, patch) {
     await mutate(store, "wishes", (list) => { const w = list.find((x) => x.id === id); if (!w) return undefined; Object.assign(w, patch); return list; }, []);
@@ -202,14 +210,14 @@ export function createApp({ store, secret, now = Date.now, runCli = cliRunner(),
 
   async function launch(w) {
     try {
-      const out = await runCli(["agents:create", "--json", "-a", "claude", ...project(), "-p", buildPrompt(w.spec, w.name)]);
-      const j = JSON.parse(out);
+      if (!siteId()) throw new Error("WISH_PROJECT (the site id) is not set");
+      const j = await agentApi("POST", "/agent_runners?site_id=" + encodeURIComponent(siteId()), { prompt: buildPrompt(w.spec, w.name), agent: "claude" });
       const taskId = j.id || j.task_id || j.taskId || j.task?.id;
-      if (!taskId) throw new Error("no task id in CLI output");
+      if (!taskId) throw new Error("no task id in the response");
       await patchWish(w.id, { taskId: String(taskId), checkedAt: now() });
     } catch (e) {
       console.error("wish launch failed:", e.message);
-      await patchWish(w.id, { status: "failed", note: "The builder could not be started. Try again later." });
+      await patchWish(w.id, { status: "failed", note: "The builder could not be started (" + String(e.message).slice(0, 100) + "). Try again later." });
     }
   }
 
@@ -218,7 +226,7 @@ export function createApp({ store, secret, now = Date.now, runCli = cliRunner(),
     for (const w of list) {
       if (!ACTIVE.has(w.status) || !w.taskId || now() - (w.checkedAt || 0) < 8000) continue;
       try {
-        const j = JSON.parse(await runCli(["agents:show", w.taskId, "--json", ...project()]));
+        const j = await agentApi("GET", "/agent_runners/" + encodeURIComponent(w.taskId));
         const status = mapStatus(j.state || j.status || j.task?.state || j.task?.status);
         await patchWish(w.id, { status, checkedAt: now(), preview: findPreview(j) || w.preview || null });
       } catch (e) {

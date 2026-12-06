@@ -9,8 +9,8 @@ const OUT = process.env.SHOTS || "/tmp/hd-shots"; fs.mkdirSync(OUT, { recursive:
 let failed = 0;
 const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) failed++; };
 const cli = { status: "new" };
-const runCli = async (a) => a[0] === "agents:create" ? JSON.stringify({ id: "t1" }) : JSON.stringify({ id: "t1", state: cli.status, deploy_url: "https://deploy-preview-3--slipstar.netlify.app/" });
-const server = await startDev({ port: 3199, runCli, env: { GOOGLE_CLIENT_ID: "test-client" }, verifyGoogle: async (c) => { if (!c) throw new Error("bad"); return { sub: c }; } });
+const agentApi = async (m) => m === "POST" ? { id: "t1" } : { id: "t1", state: cli.status, deploy_url: "https://deploy-preview-3--slipstar.netlify.app/" };
+const server = await startDev({ port: 3199, agentApi, env: { GOOGLE_CLIENT_ID: "test-client", WISH_PROJECT: "site-123" }, verifyGoogle: async (c) => { if (!c) throw new Error("bad"); return { sub: c }; } });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

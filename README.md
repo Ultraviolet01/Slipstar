@@ -14,8 +14,8 @@ Google sign-in check, pilot names, signed run sessions, run validation (the game
 leaderboard in Netlify Blobs, and a WebSocket (`/api/live`) that pushes board and build changes.
 
 **Netlify Agent Runners** build new pilots. In the **Workshop** a signed-in player picks a name, colour, accessory and vibe.
-The server runs `netlify agents:create` with a fixed prompt; the agent adds one entry to `PILOTS` in `public/js/art.js` on a
-new branch with a Deploy Preview. The game follows the task with `netlify agents:show` and links the preview. Only fixed
+The server runs the Netlify Agent Runners API with a fixed prompt; the agent adds one entry to `PILOTS` in `public/js/art.js` on a
+new branch with a Deploy Preview. The game follows the task with the Netlify Agent Runners API and links the preview. Only fixed
 choices (plus a 3-10 letter name) reach the agent, and requests are rate limited.
 
 ## Google sign-in
