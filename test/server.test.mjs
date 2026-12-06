@@ -128,7 +128,7 @@ test("workshop: a wish launches an Agent Runner task, status is followed, previe
   const create = calls.find((c) => c[0] === "POST" && c[1].startsWith("/agent_runners"));
   assert.ok(create, "an Agent Runner task was created");
   assert.equal(create[1], "/agent_runners?site_id=site-123");
-  assert.equal(create[2].agent, "claude");
+  assert.equal(create[2].agent, "gemini", "the cheapest agent is tried first");
   const prompt = create[2].prompt;
   assert.match(prompt, /art\.js/);
   assert.match(prompt, /name: "FROSTY"/);
@@ -289,4 +289,15 @@ test("workshop: each player has their own hangar that keeps what they built", as
   const anon = (await call("GET", "/api/wishes")).body;
   assert.equal(anon.signedIn, false);
   assert.deepEqual(anon.wishes, []);
+});
+
+test("workshop: if the cheapest agent is refused the next one is used, automatically", async () => {
+  const tried = [];
+  const agentApi = async (m, path, body) => { if (m === "POST") { tried.push(body.agent); if (body.agent !== "claude") throw new Error("HTTP 400: unknown agent"); return { id: "t9" }; } return { state: "running" }; };
+  const { call, join, settle } = setup({ agentApi });
+  const me = await join("acct-fallback", "Fallback");
+  await call("POST", "/api/wish", { name: "Frosty", accessory: "halo", vibe: "Cool as ice" }, me.token);
+  await settle();
+  assert.deepEqual(tried, ["gemini", "codex", "claude"]);
+  assert.equal((await call("GET", "/api/wishes", null, me.token)).body.wishes[0].status, "queued");
 });

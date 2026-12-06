@@ -242,7 +242,14 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
   async function launch(w) {
     try {
       if (!siteId()) throw new Error("WISH_PROJECT (the site id) is not set");
-      const j = await agentApi("POST", "/agent_runners?site_id=" + encodeURIComponent(siteId()), { prompt: buildPrompt(w.spec, w.name), agent: env.WISH_AGENT || "claude", ...(env.WISH_MODEL ? { model: env.WISH_MODEL } : {}) });
+      // The backend picks the agent, never the player: cheapest first, and the next one if Netlify refuses it. Claude (known to work) is last.
+      const order = (env.WISH_AGENTS || "gemini,codex,claude").split(",").map((x) => x.trim()).filter(Boolean);
+      let j, last;
+      for (const agent of order) {
+        try { j = await agentApi("POST", "/agent_runners?site_id=" + encodeURIComponent(siteId()), { prompt: buildPrompt(w.spec, w.name), agent }); last = null; break; }
+        catch (e) { last = e; console.error("agent " + agent + " refused:", e.message); if (/HTTP (401|402|403)/.test(e.message)) break; }
+      }
+      if (last) throw last;
       const taskId = j.id || j.task_id || j.taskId || j.task?.id;
       if (!taskId) throw new Error("no task id in the response");
       await patchWish(w.id, { taskId: String(taskId), checkedAt: now() });
