@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261206c">
 </head>
 <body>
 <!-- In-game HUD -->
@@ -359,7 +359,7 @@ window.addEventListener("error", function (e) {
 });
 function loadScript(src, ok, fail) {
   var s = document.createElement("script");
-  s.src = src; s.onload = ok; s.onerror = fail;
+  s.src = src + "?v=20261206c"; s.onload = ok; s.onerror = fail;
   document.head.appendChild(s);
 }
 function loadAll(list, done) {
