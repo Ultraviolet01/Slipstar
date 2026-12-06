@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pilot sandbox</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:">
+<meta name="robots" content="noindex"></head>
+<body>
+<!-- Draws a pilot made in the Workshop. The game page puts this in a sandboxed frame with no access to the game, the
+     sign-in or any storage and no network: it gets the drawing code, runs it, and hands back three pictures. -->
+<script>
+addEventListener("message", function (ev) {
+  var out = { ok: false };
+  try {
+    var m = ev.data || {};
+    if (typeof m.code !== "string" || !/^[a-z]{3,10}$/.test(m.id)) throw new Error("bad input");
+    (0, eval)(m.code);   // defines window.SlipArt exactly as the game's own art.js does
+    var v = window.SlipArt.pilotCanvases(m.id);
+    out = { ok: true, front: v.front.toDataURL("image/png"), side: v.side.toDataURL("image/png"), back: v.back.toDataURL("image/png") };
+  } catch (e) { out = { ok: false, error: String(e && e.message || e).slice(0, 120) }; }
+  ev.source.postMessage(out, "*");
+});
+</script></body></html>

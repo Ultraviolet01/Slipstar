@@ -91,7 +91,8 @@
     buildPilotPicker();
     applyPilot();
     loadAccount();
-    Workshop.init({ apiCall, show, esc, setStatus, getToken: () => S.token, openSignIn: openPilotName, Art });
+    Workshop.init({ apiCall, show, esc, setStatus, getToken: () => S.token, openSignIn: openPilotName, Art,
+      current: () => S.pilot, usePilot: id => { pickPilot(id); }, addPilot, removePilots, announce });
     $("playBtn").onclick = play;
     $("pilotChip").onclick = openPilotName;
     $("lbBtn").onclick = openLeaderboard;
@@ -326,6 +327,19 @@
       box.appendChild(b);
     });
   }
+  // Pilots built in the Workshop exist only in this browser, for the signed-in player who built them
+  function addPilot(entry, v) {
+    if (!Art.PILOTS.some(p => p.id === entry.id)) Art.PILOTS.push(entry);
+    views[entry.id] = v; delete faceCache[entry.id];
+    buildPilotPicker();
+    if (game && game.state === "ready" && store.get(PILOT_KEY) === entry.id && S.pilot !== entry.id) pickPilot(entry.id); else refreshHome();
+  }
+  function removePilots(ids) {
+    ids.forEach(id => { const i = Art.PILOTS.findIndex(p => p.id === id); if (i >= 0 && Art.PILOTS[i].custom) Art.PILOTS.splice(i, 1); delete views[id]; delete faceCache[id]; });
+    if (!PILOT_IDS().includes(S.pilot)) { S.pilot = PILOT_IDS()[0]; applyPilot(); }
+    buildPilotPicker(); refreshHome();
+  }
+  function announce(text) { S.runStatus = { text, kind: "good" }; if (game && game.state === "ready") renderReady(); }
   function pickPilot(id) {
     if (!PILOT_IDS().includes(id)) return;
     S.pilot = id;
@@ -811,10 +825,12 @@
       Demo.sync(r.rec);
       S.quests = Demo.view(); S.bankLives = Demo.lives();
       if (game && game.state === "ready") { game.configure({ bankLives: S.bankLives }); renderReady(); renderQuestStrip(); }
+      Workshop.load();
     } catch (e) { if (e.status === 401) { S.token = null; store.del(TOKEN_KEY); } }
   }
   function signOut() {
     S.token = null; S.name = null; store.del(TOKEN_KEY); store.del(NAME_KEY);
+    Workshop.clear();
     Demo.reset();   // the streak and lives stay on the account, not on a signed-out device
     S.quests = Demo.view(); S.bankLives = Demo.lives();
     refreshHome(); openPilotName();
@@ -860,7 +876,7 @@
     return img;
   }
   function entryNames(e) {
-    return '<div class="who"><span class="nm">' + esc(e.username) + '</span></div><div class="chog">' + esc(pilotInfo(e.pilot).name) + "</div>";
+    return '<div class="who"><span class="nm">' + esc(e.username) + '</span></div><div class="chog">' + esc(PILOT_IDS().includes(e.pilot) ? pilotInfo(e.pilot).name : "CUSTOM PILOT") + "</div>";
   }
   function renderBoard(r) {
     const podium = $("lbPodium"), list = $("lbList"), mine = r.me && r.me.rank ? r.me.username : null;

@@ -9,8 +9,14 @@ const OUT = process.env.SHOTS || "/tmp/hd-shots"; fs.mkdirSync(OUT, { recursive:
 let failed = 0;
 const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) failed++; };
 const cli = { status: "new" };
-const agentApi = async (m) => m === "POST" ? { id: "t1" } : { id: "t1", state: cli.status, deploy_url: "https://deploy-preview-3--slipstar.netlify.app/" };
-const server = await startDev({ port: 3199, agentApi, env: { GOOGLE_CLIENT_ID: "test-client", WISH_PROJECT: "site-123" }, verifyGoogle: async (c) => { if (!c) throw new Error("bad"); return { sub: c }; } });
+const agentApi = async (m) => m === "POST" ? { id: "t1" } : { id: "t1", state: cli.status, deploy_url: "https://agent-3--slipstar.netlify.app" };
+// What the Agent Runner's preview would serve: the game's art.js plus a FROSTY drawing (a recoloured Blaster) in the three marked places
+const frostyArt = fs.readFileSync(new URL("../public/js/art.js", import.meta.url), "utf8")
+  .replace("// --- new pilot drawings go above this line ---", `function frostyCanvas(view) { const c = blasterCanvas(view), g = c.getContext("2d"); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(60,160,255,0.55)"; g.fillRect(0, 0, 256, 256); return c; }\n  // --- new pilot drawings go above this line ---`)
+  .replace("// --- new pilots dispatch above this line ---", `if (p.id === "frosty") return { front: frostyCanvas("front"), side: frostyCanvas("back"), back: frostyCanvas("back") };\n    // --- new pilots dispatch above this line ---`)
+  .replace("// --- new pilots go above this line ---", `{ id: "frosty", name: "FROSTY", tagline: "Cool as ice", shell: "#33a8ff", suit: "#33a8ff", suitDark: "#1b6fb8", shellLight: "#7cc8ff", trim: "#c4e6ff", visor: "#0a1e33", glow: "#c4e6ff", cheek: "#ffb3d1", accessory: "halo" },\n    // --- new pilots go above this line ---`);
+const fetchImpl = async () => new Response(frostyArt, { status: 200 });
+const server = await startDev({ port: 3199, agentApi, fetchImpl, env: { GOOGLE_CLIENT_ID: "test-client", WISH_PROJECT: "site-123" }, verifyGoogle: async (c) => { if (!c) throw new Error("bad"); return { sub: c }; } });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
@@ -74,11 +80,36 @@ ok(true, "status follows the Agent Runner: building");
 ok((await page.locator("#wsList .ws-shimmer").count()) === 1 && (await page.locator("#wsList .ws-msg").innerText()).length > 3, "a building pilot shows the thinking animation");
 await page.waitForTimeout(1200); await shot("09a-workshop-building");
 cli.status = "done"; await page.waitForFunction(() => /READY/.test(document.getElementById("wsList").innerText), null, { timeout: 20000 });
-ok((await page.locator("#wsList a.ws-fly").getAttribute("href")).includes("deploy-preview-3"), "ready request links its deploy preview"); await shot("09-workshop-ready");
+ok(/FLYING WITH FROSTY/.test(await page.locator("#wsList .ws-fly").innerText()), "the finished pilot is picked straight away, no preview link"); await shot("09-workshop-ready");
+ok((await page.locator("#wsList a").count()) === 0, "no separate link to a preview");
 await page.click("#wsBack");
+ok((await page.locator(".pilot-card").count()) === 4 && (await page.locator('.pilot-card.on[data-pilot="frosty"]').count()) === 1, "FROSTY is in the home picker and selected");
+ok(/FROSTY/.test(await page.locator("#pilotBlurb").textContent()), "home shows FROSTY as the chosen pilot"); await shot("09b-home-frosty");
+// fly with it: the run goes to the real board with FROSTY as the pilot
+await page.click("#playBtn"); await page.waitForTimeout(1200);
+await page.keyboard.press("Space");
+const t1 = Date.now();
+while (Date.now() - t1 < 70000 && (await flying()) === "playing") { await page.mouse.move(640 + Math.sin(Date.now() / 300) * 300, 360 + Math.cos(Date.now() / 250) * 200); await page.waitForTimeout(200); }
+await page.waitForSelector("#hsScreen.show, #gameOver.show", { timeout: 15000 });
+if (await page.locator("#hsScreen.show").count()) { await page.waitForSelector("#hsScreen.ready", { timeout: 8000 }); await page.keyboard.press("Space"); }
+await page.waitForSelector("#gameOver.show", { timeout: 8000 }); await page.waitForTimeout(1500); await shot("09c-gameover-frosty");
+await page.waitForFunction(() => /rank/i.test(document.getElementById("goRank").textContent), null, { timeout: 8000 }).catch(() => {});
+const board = await (await fetch("http://localhost:3199/api/leaderboard")).json();
+ok(board.entries.some((e) => e.pilot === "frosty"), "the run with the built pilot reached the real leaderboard");
+await page.click("#endLbBtn"); await page.waitForSelector("#lbPanel.show"); await page.waitForTimeout(1000); await shot("09d-ranks-frosty"); await page.click("#lbBack");
+// private to the player: another player (and a signed-out visitor) never sees FROSTY
+const other = await browser.newPage(); await other.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+await other.goto("http://localhost:3199/#other", { waitUntil: "load" }); await other.waitForSelector("#pilotPick .pilot-card");
+ok((await other.locator(".pilot-card").count()) === 3, "another visitor sees only the 3 standard pilots");
+await other.close();
+await page.click("#workshopBtn"); await page.waitForSelector("#wsList .ws-card"); await page.click("#wsBack");
+await page.click("#pilotChip"); await page.waitForSelector("#signOut", { state: "visible" }).catch(() => {});
+await page.click("#signOut");
+ok((await page.locator(".pilot-card").count()) === 3, "signing out takes the custom pilot off this device");
+await page.goto("http://localhost:3199/?r=2", { waitUntil: "load" }); await page.waitForSelector("#pilotPick .pilot-card"); await page.waitForTimeout(1500);
 
 // Quests, streak, zones, pickups and lives are the original game's: check they are all still there
-await page.click("#questBtn"); await page.waitForSelector("#questPanel.show"); await page.waitForTimeout(600); await shot("10-quests");
+await page.click("#questBtn").catch(() => {}); await page.waitForSelector("#questPanel.show"); await page.waitForTimeout(600); await shot("10-quests");
 const qtext = await page.locator("#questPanel").innerText();
 ok(/streak/i.test(qtext) && /DAILY/i.test(qtext) && /WEEKLY/i.test(qtext), "quests screen has dailies, weekly and the streak");
 await page.click("#questBack"); await page.click("#howBtn");

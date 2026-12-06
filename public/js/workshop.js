@@ -1,9 +1,12 @@
 /*
  * Pilot Workshop: ask for a new pilot. The server hands the request to a Netlify Agent Runner, which writes the pilot into
- * js/art.js on a new branch with a Deploy Preview. This screen shows each request's progress and links the preview.
+ * js/art.js on a new branch with a Deploy Preview. The server keeps the finished drawing privately for the player who asked,
+ * and this screen loads it into the real game for that player only (run in a sandboxed frame), so it can be flown at once.
  */
 (function (root) {
   let D = null, data = null, timer = 0, ticker = 0, built = false;
+  const mine = new Map();   // pilots of the signed-in player loaded into the game: id -> wish
+  let seenActive = new Set();
   const $ = id => document.getElementById(id);
   const pick = { accessory: "antenna", vibe: null };
   // Same rule as the server: the colour comes from the name
@@ -44,6 +47,48 @@
     if (c) cv.getContext("2d").drawImage(D.Art.previewCanvas(Object.assign({ name: w.name, accessory: w.accessory }, c)), 0, 0, 96, 96);
     return cv;
   }
+  // ---- loading the player's own finished pilots into the game ----
+  // The drawing code runs inside a sandboxed frame (no access to the game, sign-in or storage); only pictures come back.
+  function drawInSandbox(code, id) {
+    return new Promise((resolve, reject) => {
+      const f = document.createElement("iframe");
+      f.setAttribute("sandbox", "allow-scripts"); f.hidden = true; f.src = "pilot-sandbox.html";
+      const done = (fn, v) => { clearTimeout(t); removeEventListener("message", on); f.remove(); fn(v); };
+      const on = ev => { if (ev.source === f.contentWindow && ev.data && typeof ev.data === "object") ev.data.ok ? done(resolve, ev.data) : done(reject, new Error(ev.data.error || "draw failed")); };
+      const t = setTimeout(() => done(reject, new Error("timed out")), 8000);
+      addEventListener("message", on);
+      f.onload = () => f.contentWindow.postMessage({ code, id }, "*");
+      document.body.appendChild(f);
+    });
+  }
+  const toCanvas = url => new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); resolve(c); };
+    im.onerror = reject; im.src = url;
+  });
+  async function register(w) {
+    const c = data.colours[w.colour] || {};
+    const entry = Object.assign({ id: w.pilot, name: w.name, tagline: w.vibe, accessory: w.accessory, custom: true }, c);
+    let views = null;
+    if (w.art === "agent") {
+      try {
+        const r = await D.apiCall("/pilot-art?w=" + encodeURIComponent(w.id), null, D.getToken());
+        const out = await drawInSandbox(r.code, w.pilot);
+        views = { front: await toCanvas(out.front), side: await toCanvas(out.side), back: await toCanvas(out.back) };
+      } catch (e) { views = null; }
+    }
+    if (!views) views = D.Art.pilotCanvases(entry);   // the basic drawing from its colours
+    mine.set(w.pilot, w);
+    D.addPilot(entry, views);
+  }
+  // Loads any finished pilots not in the game yet. Returns the ids that were just added.
+  async function syncPilots() {
+    const added = [];
+    for (const w of data.wishes) {
+      if (w.status === "ready" && w.pilot && !mine.has(w.pilot)) { await register(w); added.push(w.pilot); }
+    }
+    return added;
+  }
   function renderList() {
     const box = $("wsList"), empty = $("wsEmpty");
     box.innerHTML = "";
@@ -60,12 +105,14 @@
         h += '<div class="ws-think"><span class="ws-dots"><i></i><i></i><i></i></span><span class="ws-msg" data-at="' + w.at + '"></span><span class="ws-clock" data-at="' + w.at + '"></span></div>' +
           '<div class="ws-shimmer"><i></i></div>';
       } else if (w.status === "ready") {
-        h += (w.preview ? '<a class="ws-fly" href="' + D.esc(w.preview) + '" target="_blank" rel="noopener noreferrer">Fly it in the preview</a>' : "");
+        h += w.pilot ? '<button type="button" class="ws-fly" data-pilot="' + D.esc(w.pilot) + '">' + (D.current() === w.pilot ? "FLYING WITH " + D.esc(w.name) : "FLY WITH " + D.esc(w.name)) + "</button>" : "";
       } else if (w.note) h += '<div class="ws-note">' + D.esc(w.note) + "</div>";
       info.innerHTML = h;
       const art = document.createElement("div"); art.className = "ws-art"; art.appendChild(thumb(w));
       if (active(w)) art.insertAdjacentHTML("beforeend", '<i class="ws-scan"></i>');
       row.append(art, info);
+      const fly = row.querySelector(".ws-fly");
+      if (fly) fly.onclick = () => { D.usePilot(fly.dataset.pilot); D.show("menuPanel"); };
       box.appendChild(row);
     });
     tick();
@@ -79,16 +126,23 @@
     });
     document.querySelectorAll(".ws-clock").forEach(el => { el.textContent = clock(Date.now() - Number(el.dataset.at)); });
   }
+  // Fetches the hangar. A pilot that finished since the last look is loaded and picked right away.
   async function refresh() {
+    clearTimeout(timer); clearInterval(ticker);
     try {
       data = await D.apiCall("/wishes", null, D.getToken());
       if (!built) { built = true; buildForm(); }
+      const wasActive = seenActive;
+      seenActive = new Set(data.wishes.filter(active).map(w => w.id));
+      const added = await syncPilots();
+      const fresh = data.wishes.find(w => added.includes(w.pilot) && wasActive.has(w.id));
+      if (fresh) { D.usePilot(fresh.pilot); D.announce(fresh.name + " is built and selected. Press PLAY!"); }
       renderList();
-    } catch (e) { D.setStatus($("wsStatus"), e.offline ? "The server isn't reachable from here. The workshop works on the deployed site." : e.message, "err"); }
-    clearTimeout(timer);
-    clearInterval(ticker);
-    const open = $("workshopPanel").classList.contains("show");
-    if (open && data && data.wishes.some(active)) { timer = setTimeout(refresh, 5000); ticker = setInterval(tick, 500); }
+    } catch (e) { if ($("workshopPanel").classList.contains("show")) D.setStatus($("wsStatus"), e.offline ? "The server isn't reachable from here. The workshop works on the deployed site." : e.message, "err"); }
+    if (data && data.signedIn && data.wishes.some(active)) {
+      timer = setTimeout(refresh, 6000);
+      if ($("workshopPanel").classList.contains("show")) ticker = setInterval(tick, 500);
+    }
   }
 
   root.SlipWorkshop = {
@@ -112,5 +166,12 @@
       });
     },
     open() { D.show("workshopPanel"); D.setStatus($("wsStatus"), ""); refresh(); },
+    // After sign-in or a page load: bring the player's own finished pilots into the game
+    load() { if (D.getToken()) refresh(); },
+    // After sign-out: take every custom pilot back out so the next player on this device never sees them
+    clear() {
+      clearTimeout(timer); clearInterval(ticker);
+      D.removePilots([...mine.keys()]); mine.clear(); seenActive = new Set(); data = null; built = false;
+    },
   };
 })(window);

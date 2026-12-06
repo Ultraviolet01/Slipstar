@@ -1007,7 +1007,8 @@ body.game-over #dist, body.game-over #distM, body.game-over #score { visibility:
 .ws-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ws-top b { font-size: 17px; }
 .ws-info small { display: block; opacity: .7; margin-top: 2px; }
-.ws-fly { display: inline-block; margin-top: 6px; color: #5ef0c0; font-weight: 700; }
+.ws-fly { display: inline-block; margin-top: 8px; padding: 8px 14px; border: 0; border-radius: 10px; background: #5ef0c0; color: #06241c; font: inherit; font-weight: 800; letter-spacing: .04em; cursor: pointer; }
+.ws-fly:hover { filter: brightness(1.08); }
 .ws-note { margin-top: 6px; font-size: 13px; color: #ffb3b3; }
 .ws-think { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: #ffe08a; }
 .ws-msg { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

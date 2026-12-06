@@ -40,7 +40,7 @@ export function netlifyApi(env = process.env, fetchImpl = fetch) {
   };
 }
 
-export function createApp({ store, secret, now = Date.now, env = process.env, agentApi = netlifyApi(env), waitUntil = (p) => p.catch(() => {}), verifyGoogle }) {
+export function createApp({ store, secret, now = Date.now, env = process.env, agentApi = netlifyApi(env), fetchImpl = fetch, waitUntil = (p) => p.catch(() => {}), verifyGoogle }) {
   if (!secret) throw new Error("SESSION_SECRET is required");
   verifyGoogle = verifyGoogle || googleVerifier({ clientId: env.GOOGLE_CLIENT_ID, now });
   const listeners = new Set();
@@ -114,7 +114,12 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
     const id = needPilot(req);
     if (!(await store.read(pilotKey(id))).value?.name) throw new HttpError(403, "Pick a pilot name first");
     const { pilot } = await body(req);
-    const p = typeof pilot === "string" && /^[a-z]{3,10}$/.test(pilot) ? pilot : "rookie";
+    let p = typeof pilot === "string" && /^[a-z]{3,10}$/.test(pilot) ? pilot : "rookie";
+    // A pilot built in the Workshop can only be flown by the player who built it
+    if (!EXISTING_PILOTS.includes(p.toUpperCase())) {
+      const list = (await store.read("wishes")).value || [];
+      if (!list.some((w) => w.owner === id && w.status === "ready" && w.pilotId === p)) p = "rookie";
+    }
     // The run id is a signed ticket (who, which pilot, when), so any server instance can check it later
     return { runId: sign({ k: "run", id, p, t0: now(), exp: now() + RUN_TTL }) };
   }
@@ -188,7 +193,7 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
   const WISH_MAX_ACTIVE = Number(env.WISH_MAX_ACTIVE || 1);
 
   const publicWish = (w) => ({ id: w.id, name: w.spec.name, colour: w.spec.colour, accessory: w.spec.accessory, vibe: w.spec.vibe,
-    by: w.by, status: w.status, preview: w.preview || null, note: w.note || null, at: w.at });
+    by: w.by, status: w.status, pilot: w.status === "ready" ? w.pilotId || null : null, art: w.art || null, note: w.note || null, at: w.at });
 
   function mapStatus(s) {
     s = String(s || "").toLowerCase();
@@ -197,10 +202,36 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
     if (s === "running") return "building";
     return "queued";
   }
+  // The agent's Deploy Preview, e.g. https://agent-1a2b--slipstar.netlify.app (never the live site itself)
+  const siteName = () => String(env.SITE_NAME || "slipstar").toLowerCase();
   const findPreview = (obj) => {
-    const m = JSON.stringify(obj).match(/https:\/\/[A-Za-z0-9.-]+\.netlify\.(?:app|live)[^"\\\s]*/);
-    return m ? m[0] : null;
+    const all = JSON.stringify(obj).match(/https:\/\/[A-Za-z0-9-]+--[A-Za-z0-9-]+\.netlify\.(?:app|live)/g) || [];
+    return all.find((u) => u.toLowerCase().endsWith("--" + siteName() + ".netlify.app")) || null;
   };
+  const MAX_ART = 120000;
+  // Takes the finished drawing code from the preview and keeps it privately for the owner (it is never served to anyone else)
+  async function fetchArt(w, preview) {
+    if (!preview || !/^https:\/\/[a-z0-9-]+--[a-z0-9-]+\.netlify\.app$/i.test(preview) || !preview.toLowerCase().endsWith("--" + siteName() + ".netlify.app")) return null;
+    const id = w.spec.name.toLowerCase();
+    const res = await fetchImpl(preview + "/js/art.js", { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return null;
+    const code = await res.text();
+    if (code.length > MAX_ART || !code.includes("function " + id + "Canvas") || !code.includes('id: "' + id + '"')) return null;
+    return code;
+  }
+  async function finalise(w, status, preview) {
+    if (status !== "ready") return patchWish(w.id, { status, checkedAt: now(), preview });
+    const tries = (w.artTries || 0) + 1;
+    let code = null;
+    try { code = await fetchArt(w, preview); } catch (e) { code = null; }
+    if (code) {
+      await mutate(store, "pcode/" + w.id, () => code, "");
+      return patchWish(w.id, { status: "ready", art: "agent", pilotId: w.spec.name.toLowerCase(), preview, artTries: tries, checkedAt: now() });
+    }
+    // Still being published: look again soon. After 3 tries the pilot is drawn from its colours instead, so it is always playable.
+    if (tries < 3) return patchWish(w.id, { status: "building", artTries: tries, preview, checkedAt: now() });
+    return patchWish(w.id, { status: "ready", art: "basic", pilotId: w.spec.name.toLowerCase(), preview, artTries: tries, checkedAt: now() });
+  }
   const siteId = () => env.WISH_PROJECT || env.SITE_ID || "";
 
   async function patchWish(id, patch) {
@@ -228,7 +259,7 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
       try {
         const j = await agentApi("GET", "/agent_runners/" + encodeURIComponent(w.taskId));
         const status = mapStatus(j.state || j.status || j.task?.state || j.task?.status);
-        await patchWish(w.id, { status, checkedAt: now(), preview: findPreview(j) || w.preview || null });
+        await finalise(w, status, findPreview(j) || w.preview || null);
       } catch (e) {
         await patchWish(w.id, { checkedAt: now() });
       }
@@ -245,6 +276,15 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
     }
     const mine = id ? list.filter((w) => w.owner === id) : [];
     return { enabled: wishesOn(), signedIn: !!id, serverTime: now(), wishes: mine.slice(0, 50).map(publicWish), accessories: ACCESSORIES, colours: WISH_COLOURS, vibes: WISH_VIBES };
+  }
+
+  // The drawing code of one of the signed-in player's own pilots (nobody else can read it)
+  async function pilotArt(req) {
+    const id = needPilot(req);
+    const wid = new URL(req.url).searchParams.get("w") || "";
+    const w = ((await store.read("wishes")).value || []).find((x) => x.id === wid && x.owner === id && x.status === "ready" && x.art === "agent");
+    if (!w) throw new HttpError(404, "No such pilot");
+    return { id: w.pilotId, code: (await store.read("pcode/" + w.id)).value || "" };
   }
 
   async function makeWish(req) {
@@ -289,6 +329,7 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
     "GET /api/leaderboard": leaderboard,
     "GET /api/wishes": listWishes,
     "POST /api/wish": makeWish,
+    "GET /api/pilot-art": pilotArt,
   };
 
   async function handle(req) {

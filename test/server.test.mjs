@@ -12,17 +12,23 @@ function setup(extra = {}, startAt = 1_700_000_000_000) {
   const agentApi = async (method, path, body) => {
     calls.push([method, path, body]);
     if (method === "POST" && path.startsWith("/agent_runners")) return { id: "task_1", state: "new" };
-    if (method === "GET" && path.startsWith("/agent_runners/")) return { id: "task_1", state: state.status, result: { deploy_url: "https://deploy-preview-7--holiday.netlify.app/" } };
+    if (method === "GET" && path.startsWith("/agent_runners/")) return { id: "task_1", state: state.status, result: { deploy_url: "https://agent-7--slipstar.netlify.app" } };
     throw new Error("unexpected " + method + " " + path);
   };
   const pending = [];
-  const app = createApp({ store: memoryStore(), secret: "s3cret", now: () => t, agentApi, env: { WISH_PROJECT: "site-123" }, waitUntil: (p) => pending.push(p), verifyGoogle: async (c) => { if (!c) throw Object.assign(new Error("That sign-in was not valid"), { status: 401 }); return { sub: c }; }, ...extra });
+  // Fake preview site: serves an art.js that has the drawing code for the pilots the tests build
+  const art = { up: true };
+  const fetchImpl = async (url) => {
+    if (!art.up) return new Response("not yet", { status: 404 });
+    return new Response(["frosty", "blizzard"].map((n) => `function ${n}Canvas(view) {}\n{ id: "${n}", name: "${n.toUpperCase()}" }`).join("\n"), { status: 200 });
+  };
+  const app = createApp({ store: memoryStore(), secret: "s3cret", now: () => t, agentApi, fetchImpl, env: { WISH_PROJECT: "site-123" }, waitUntil: (p) => pending.push(p), verifyGoogle: async (c) => { if (!c) throw Object.assign(new Error("That sign-in was not valid"), { status: 401 }); return { sub: c }; }, ...extra });
   const call = async (method, path, body, token) => {
     const r = await app.handle(new Request("http://x" + path, { method, headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, body: body ? JSON.stringify(body) : undefined }));
     return { status: r.status, body: await r.json() };
   };
   const join = async (google, name) => { const a = await call("POST", "/api/auth/google", { credential: google }); const n = await call("POST", "/api/pilot", { name }, a.body.token); return { token: a.body.token, status: n.status, body: n.body }; };
-  return { app, call, join, calls, state, advance: (ms) => { t += ms; }, settle: () => Promise.all(pending.splice(0)) };
+  return { app, call, join, calls, state, art, advance: (ms) => { t += ms; }, settle: () => Promise.all(pending.splice(0)) };
 }
 
 test("Google sign-in gives a token, no sign-in means no pilot", async () => {
@@ -135,7 +141,49 @@ test("workshop: a wish launches an Agent Runner task, status is followed, previe
   state.status = "done"; advance(9000);
   const w = (await call("GET", "/api/wishes", null, me.token)).body.wishes[0];
   assert.equal(w.status, "ready");
-  assert.equal(w.preview, "https://deploy-preview-7--holiday.netlify.app/");
+  assert.equal(w.pilot, "frosty");
+  assert.equal(w.art, "agent");
+});
+
+test("workshop: a finished pilot is private to its owner, playable on the real board, and falls back to colours if its art can't be fetched", async () => {
+  const { call, join, state, art, advance, settle } = setup();
+  const a = await join("acct-own-a", "OwnerA");
+  const b = await join("acct-own-b", "OwnerB");
+  await call("POST", "/api/wish", { name: "Frosty", accessory: "halo", vibe: "Cool as ice" }, a.token);
+  await settle();
+  state.status = "done"; art.up = false;
+  for (let i = 0; i < 2; i++) { advance(9000); assert.equal((await call("GET", "/api/wishes", null, a.token)).body.wishes[0].status, "building"); }   // art not published yet: still building
+  art.up = true; advance(9000);
+  const w = (await call("GET", "/api/wishes", null, a.token)).body.wishes[0];
+  assert.equal(w.status, "ready");
+  const code = await call("GET", "/api/pilot-art?w=" + w.id, null, a.token);
+  assert.equal(code.status, 200);
+  assert.match(code.body.code, /function frostyCanvas/);
+  assert.equal((await call("GET", "/api/pilot-art?w=" + w.id, null, b.token)).status, 404, "another player cannot read it");
+  assert.equal((await call("GET", "/api/pilot-art?w=" + w.id)).status, 401);
+  assert.deepEqual((await call("GET", "/api/wishes", null, b.token)).body.wishes, []);
+  // runs: the owner flies it for real, anyone else is flown as the default pilot
+  const run = async (who, pilot) => {
+    const { body: s } = await call("POST", "/api/run/start", { pilot }, who.token);
+    advance(31000);
+    await call("POST", "/api/run/finish", { runId: s.runId, durationMs: 30000, meters: 100, nearMisses: 1 }, who.token);
+  };
+  await run(a, "frosty"); await run(b, "frosty");
+  const board = (await call("GET", "/api/leaderboard", null, a.token)).body.entries;
+  assert.equal(board.find((e) => e.username === "OwnerA").pilot, "frosty");
+  assert.equal(board.find((e) => e.username === "OwnerB").pilot, "rookie");
+});
+
+test("workshop: if the art never shows up the pilot is still playable, drawn from its colours", async () => {
+  const { call, join, state, art, advance, settle } = setup();
+  const a = await join("acct-basic", "BasicA");
+  await call("POST", "/api/wish", { name: "Frosty", accessory: "halo", vibe: "Cool as ice" }, a.token);
+  await settle();
+  state.status = "done"; art.up = false;
+  for (let i = 0; i < 3; i++) advance(9000), await call("GET", "/api/wishes", null, a.token);
+  const w = (await call("GET", "/api/wishes", null, a.token)).body.wishes[0];
+  assert.equal(w.status, "ready"); assert.equal(w.art, "basic"); assert.equal(w.pilot, "frosty");
+  assert.equal((await call("GET", "/api/pilot-art?w=" + w.id, null, a.token)).status, 404);
 });
 
 test("workshop: only fixed choices are accepted, duplicates and busy builder refused", async () => {
