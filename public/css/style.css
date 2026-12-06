@@ -1046,3 +1046,28 @@ body.game-over #dist, body.game-over #distM, body.game-over #score { visibility:
 .ws-ex button { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 .ws-ex button:hover { border-color: var(--accent); }
 .ws-desc { margin-top: 4px; font-size: 12px; opacity: .65; font-style: italic; }
+
+/* The hangar "thinking" stage, shown while a pilot is being drawn */
+#wsHangar.thinking { position: relative; overflow: hidden; border-color: rgba(255,210,77,.45); animation: wsGlow 2.4s ease-in-out infinite; }
+#wsHangar.thinking::before { content: ""; position: absolute; inset: -40%; z-index: 0; pointer-events: none; opacity: .5;
+  background: conic-gradient(from 0deg, transparent, rgba(94,240,192,.18), transparent 30%, rgba(255,210,77,.16), transparent 60%); animation: wsSpin 9s linear infinite; }
+#wsHangar.thinking > * { position: relative; z-index: 1; }
+.ws-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 10px 0 16px; text-align: center; }
+.ws-frame { position: relative; width: 190px; height: 190px; border-radius: 26px; overflow: hidden; background: rgba(10,14,28,.8); border: 1px solid rgba(94,240,192,.4); box-shadow: 0 0 30px rgba(94,240,192,.18); }
+.ws-bigthumb { width: 100%; height: 100%; filter: grayscale(.85) brightness(.9); opacity: .85; animation: wsPulse 2s ease-in-out infinite; }
+.ws-ring { position: absolute; inset: 14%; border-radius: 50%; border: 2px solid rgba(94,240,192,.55); animation: wsRing 2.4s ease-out infinite; }
+.ws-ring.r2 { animation-delay: 1.2s; border-color: rgba(255,210,77,.55); }
+.ws-scan.big { height: 46px; animation: wsScanBig 2.2s linear infinite; }
+.ws-title { font: 20px 'Bungee', Impact, sans-serif; letter-spacing: 1px; }
+.ws-glint { background: linear-gradient(90deg, #8a8fa6 0%, #fff 45%, #ffd24d 55%, #8a8fa6 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: wsText 2.2s linear infinite; }
+.ws-think.big { font-size: 16px; justify-content: center; }
+.ws-think.big .ws-dots i { width: 8px; height: 8px; }
+.ws-skel { width: 80%; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.ws-skel i { display: block; height: 9px; border-radius: 99px; background: linear-gradient(90deg, rgba(255,255,255,.06) 25%, rgba(255,255,255,.2) 50%, rgba(255,255,255,.06) 75%); background-size: 300% 100%; animation: wsSkel 1.6s linear infinite; }
+.ws-skel i:nth-child(1) { width: 100%; } .ws-skel i:nth-child(2) { width: 82%; animation-delay: .2s; } .ws-skel i:nth-child(3) { width: 58%; animation-delay: .4s; }
+@keyframes wsSpin { to { transform: rotate(360deg); } }
+@keyframes wsRing { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes wsScanBig { 0% { transform: translateY(-50px); } 100% { transform: translateY(200px); } }
+@keyframes wsText { to { background-position: -250% 0; } }
+@keyframes wsSkel { to { background-position: -300% 0; } }
+@media (prefers-reduced-motion: reduce) { #wsHangar.thinking, #wsHangar.thinking::before, .ws-bigthumb, .ws-ring, .ws-glint, .ws-skel i { animation: none !important; } }

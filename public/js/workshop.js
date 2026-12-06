@@ -108,6 +108,21 @@
   function renderList() {
     const box = $("wsList"), empty = $("wsEmpty");
     box.innerHTML = "";
+    const building = data.signedIn && data.wishes.find(active);
+    $("wsHangar").classList.toggle("thinking", !!building);
+    if (building) {   // the whole hangar turns into a "thinking" stage while a pilot is being drawn
+      const st = document.createElement("div"); st.className = "ws-stage";
+      const big = thumb(building); big.className = "ws-bigthumb"; big.width = big.height = 256;
+      const c = data.colours[building.colour];
+      if (c) big.getContext("2d").drawImage(D.Art.previewCanvas(Object.assign({ name: building.name, accessory: building.accessory }, c)), 0, 0, 256, 256);
+      const frame = document.createElement("div"); frame.className = "ws-frame"; frame.append(big);
+      frame.insertAdjacentHTML("beforeend", '<i class="ws-ring"></i><i class="ws-ring r2"></i><i class="ws-scan big"></i>');
+      st.append(frame);
+      st.insertAdjacentHTML("beforeend", '<div class="ws-title"><span class="ws-glint">' + D.esc(building.name) + ' is being built</span></div>' +
+        '<div class="ws-think big"><span class="ws-dots"><i></i><i></i><i></i></span><span class="ws-msg" data-at="' + building.at + '"></span><span class="ws-clock" data-at="' + building.at + '"></span></div>' +
+        '<div class="ws-skel"><i></i><i></i><i></i></div>');
+      box.appendChild(st);
+    }
     if (!data.signedIn) { empty.style.display = ""; empty.textContent = "Sign in with Google to see the pilots you have built."; return; }
     empty.style.display = data.wishes.length ? "none" : "";
     empty.textContent = "Your hangar is empty. Ask the builder for your first pilot!";
@@ -118,8 +133,7 @@
       let h = '<div class="ws-top"><b>' + D.esc(w.name) + '</b><span class="ws-t ' + D.esc(w.status) + '">' + (STATUS[w.status] || "") + "</span></div>" +
         "<small>" + D.esc(w.vibe + " · " + ago(w.at)) + "</small>" + (w.desc ? '<div class="ws-desc">' + D.esc(w.desc) + "</div>" : "");
       if (active(w)) {
-        h += '<div class="ws-think"><span class="ws-dots"><i></i><i></i><i></i></span><span class="ws-msg" data-at="' + w.at + '"></span><span class="ws-clock" data-at="' + w.at + '"></span></div>' +
-          '<div class="ws-shimmer"><i></i></div>';
+        h += '<div class="ws-shimmer"><i></i></div>';
       } else if (w.status === "ready") {
         h += w.pilot ? '<button type="button" class="ws-fly" data-pilot="' + D.esc(w.pilot) + '">' + (D.current() === w.pilot ? "FLYING WITH " + D.esc(w.name) : "FLY WITH " + D.esc(w.name)) + "</button>" : "";
       } else if (w.note) h += '<div class="ws-note">' + D.esc(w.note) + "</div>";
