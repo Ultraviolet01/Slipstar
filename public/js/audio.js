@@ -366,7 +366,8 @@
     // Opened straight from disk the browser won't let Web Audio read the file, so the synth tune plays instead
     if (location.protocol === "file:" || typeof Audio === "undefined") { trackState = "failed"; startMusic(); return; }
     trackState = "loading";
-    trackEls = [0, 1].map(() => { const a = new Audio(); a.preload = "auto"; a.src = TRACK_URL; return { el: a, src: null, g: null }; });
+    // The second player only fetches the file when it first plays (by then it is already cached)
+    trackEls = [0, 1].map((_, i) => { const a = new Audio(); a.preload = i ? "none" : "auto"; a.src = TRACK_URL; return { el: a, src: null, g: null }; });
     trackEls[0].el.addEventListener("error", () => { if (trackState !== "playing") { trackState = "failed"; startMusic(); } });
     trackEls[0].el.addEventListener("canplay", () => { if (trackState === "loading") { trackState = "ready"; startMusic(); } });
   }

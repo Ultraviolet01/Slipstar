@@ -100,7 +100,7 @@ await page.waitForSelector("#gameOver.show", { timeout: 8000 }); await page.wait
 await page.waitForFunction(() => /rank/i.test(document.getElementById("goRank").textContent), null, { timeout: 8000 }).catch(() => {});
 let board = { entries: [] };
 for (let k = 0; k < 20 && !board.entries.some((e) => e.pilot === "frosty"); k++) { board = await (await fetch("http://localhost:3199/api/leaderboard")).json(); if (!board.entries.some((e) => e.pilot === "frosty")) await page.waitForTimeout(500); }
-ok(board.entries.some((e) => e.pilot === "frosty"), "the run with the built pilot reached the real leaderboard");
+ok(board.entries.some((e) => e.pilot === "frosty"), "the run with the built pilot reached the real leaderboard: " + (await page.locator("#goRank").innerText()).replace(/\n/g, " ") + " | board: " + JSON.stringify(board.entries.map((e) => [e.username, e.pilot, e.points])));
 await page.click("#endLbBtn"); await page.waitForSelector("#lbPanel.show"); await page.waitForTimeout(1000); await shot("09d-ranks-frosty"); await page.click("#lbBack");
 // private to the player: another player (and a signed-out visitor) never sees FROSTY
 const other = await browser.newPage(); await other.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
