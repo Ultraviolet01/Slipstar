@@ -17,27 +17,29 @@ No wallet, no blockchain. Live: https://slip-star.netlify.app
 
 Think of Slipstar as a small arcade with four parts:
 
-```
-   PLAYER'S BROWSER                         NETLIFY
- ┌──────────────────────┐           ┌───────────────────────────┐
- │  The game            │  asks     │  NETLIFY SERVER           │
- │  (three.js, runs     │ ───────▶  │  the "referee"            │
- │   entirely here)     │           │  - checks Google sign-in  │
- │                      │  ◀─────── │  - checks every run       │
- │  Menus, quests,      │  answers  │  - keeps the Ranks        │
- │  My pilots, Workshop │           │  - starts pilot builds    │
- └─────────┬────────────┘           └───────┬──────────┬────────┘
-           │ draws a custom                 │          │ asks
-           ▼ pilot safely                   │ saves    ▼
- ┌──────────────────────┐           ┌───────▼────┐  ┌──────────────────────┐
- │  SANDBOX (locked     │           │ NETLIFY    │  │ NETLIFY AGENT RUNNER │
- │  box): runs the      │           │ BLOBS      │  │ an AI artist: draws  │
- │  AI's drawing code,  │           │ the "notes │  │ the pilot you        │
- │  hands back pictures │           │ drawer":   │  │ described and puts   │
- │  only                │           │ accounts,  │  │ it on a preview page │
- └──────────────────────┘           │ scores,    │  └──────────────────────┘
-                                    │ pilots     │
-                                    └────────────┘
+```mermaid
+flowchart LR
+    subgraph Browser["Player's browser"]
+        Game["The game<br/>three.js, menus, quests,<br/>My pilots, Workshop"]
+        Sandbox["Locked sandbox<br/>runs the AI's drawing code,<br/>returns pictures only"]
+    end
+
+    subgraph Netlify["Netlify"]
+        Server["Netlify Server: the referee<br/>checks Google sign-in and every run,<br/>keeps the Ranks, starts pilot builds"]
+        Blobs[("Netlify Blobs<br/>accounts, scores,<br/>streaks, private pilots")]
+        Agent["Netlify Agent Runner<br/>AI artist (Claude Haiku 5.5)<br/>draws the pilot on a preview page"]
+    end
+
+    Google["Google<br/>sign-in"]
+
+    Game -- "1. sign in" --> Google
+    Game -- "2. start run, finish run,<br/>ask for a pilot" --> Server
+    Server -- "3. points, rank, pilots" --> Game
+    Server <-->|"saves and reads"| Blobs
+    Server -- "4. build this pilot" --> Agent
+    Agent -- "5. drawing on a preview page" --> Server
+    Game -- "6. private drawing code" --> Sandbox
+    Sandbox -- "7. pictures only" --> Game
 ```
 
 **1. The game (your browser).** All the flying happens on the player's own device. It needs no server to feel smooth.

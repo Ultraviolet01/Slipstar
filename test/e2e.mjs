@@ -117,7 +117,8 @@ await page.click("#questBtn").catch(() => {}); await page.waitForSelector("#ques
 const qtext = await page.locator("#questPanel").innerText();
 ok(/streak/i.test(qtext) && /DAILY/i.test(qtext) && /WEEKLY/i.test(qtext), "quests screen has dailies, weekly and the streak");
 await page.click("#questBack"); await page.click("#howBtn");
-for (let i = 0; i < 6; i++) { await page.waitForTimeout(400); await shot("11-how-" + (i + 1)); if (i < 5) await page.click("#howNext"); }
+for (let i = 0; i < 7; i++) { await page.waitForTimeout(400); await shot("11-how-" + (i + 1)); if (i < 6) await page.click("#howNext"); }
+ok(/Workshop/i.test(await page.locator("#howPanel").innerText()) && /My pilots/.test(await page.locator("#howPanel").innerText()), "How to play explains the Workshop and My pilots");
 ok(!(await page.locator("#howPanel").innerText()).match(/wallet|NFT|ticket|laser|Monad/i), "How to play has no wallet / NFT / laser wording");
 ok(errors.length === 0, "no page or console errors" + (errors.length ? ": " + errors.join(" | ") : ""));
 await browser.close(); server.close();

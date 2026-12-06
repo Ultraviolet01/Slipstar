@@ -1071,3 +1071,9 @@ body.game-over #dist, body.game-over #distM, body.game-over #score { visibility:
 @keyframes wsText { to { background-position: -250% 0; } }
 @keyframes wsSkel { to { background-position: -300% 0; } }
 @media (prefers-reduced-motion: reduce) { #wsHangar.thinking, #wsHangar.thinking::before, .ws-bigthumb, .ws-ring, .ws-glint, .ws-skel i { animation: none !important; } }
+
+.hw { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 0; }
+.hw i { font-style: normal; font-size: 28px; opacity: .5; }
+.hw-b { width: 92px; height: 92px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 26px 'Bungee', Impact, sans-serif; text-align: center; }
+.hw-b span { font: 12px system-ui, sans-serif; opacity: .8; padding: 0 4px; }
+.hw-face { width: 56px; height: 56px; object-fit: contain; }

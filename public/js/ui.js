@@ -152,7 +152,7 @@
 
   // ---------- How to play: five swipeable pages ----------
   let howPage = 0, howBuilt = false;
-  const HOW_PAGES = 6;
+  const HOW_PAGES = 7;
   function openHow() {
     if (!howBuilt) { buildHow(); howBuilt = true; }
     goHow(0, true);
@@ -218,6 +218,9 @@
     $("howStreak").innerHTML = '<div class="hs-top">' + bigFlame(4, false) + '<div class="qs-big">4<span>DAY STREAK</span></div></div>' +
       '<div class="road">' + [4, 5, 6].map(d => '<div class="rd' + (d === 4 ? " lit" : "") + (d === 5 ? " today" : "") + (d === 6 ? " reward" : "") + '">' +
         (d === 6 ? '<div class="rd-gift">' + G(HEART) + "<b>+" + Q.streakLives(6) + "</b></div>" : G(Q.GLYPH_PATHS.flame)) + '<span class="rd-d">' + (d === 5 ? "TODAY" : "DAY " + d) + "</span></div>").join("") + "</div>";
+    // Page 7: the Workshop in three pictures: describe, an AI draws, you fly
+    const wp = Art.previewCanvas({ name: "YOU", accessory: "star", suit: "#8a3ffc", suitDark: "#5a1fb8", shell: "#b27cff", shellLight: "#dcc4ff", trim: "#f0e1ff", visor: "#1a0a33", glow: "#dcc4ff", cheek: "#ff9ad5" });
+    $("howWorkshop").innerHTML = '<div class="hw"><div class="hw-b">1<span>Describe it</span></div><i>›</i><div class="hw-b">2<span>An AI draws it</span></div><i>›</i><div class="hw-b">' + canvasImg(wp, "hw-face") + "<span>Fly it!</span></div></div>";
     // Dots, buttons, keys and swipe
     $("howDots").innerHTML = Array.from({ length: HOW_PAGES }, (_, k) => '<button class="how-dot" role="tab" aria-label="Page ' + (k + 1) + '"></button>').join("");
     [...$("howDots").children].forEach((d, k) => { d.onclick = () => goHow(k); });
