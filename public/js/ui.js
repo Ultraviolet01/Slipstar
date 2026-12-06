@@ -37,7 +37,7 @@
   // ---------- Helpers ----------
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function show(panelId) {
-    ["menuPanel", "pilotPanel", "lbPanel", "howPanel", "questPanel", "workshopPanel"].forEach(id => $(id).classList.toggle("show", id === panelId));
+    ["menuPanel", "pilotPanel", "lbPanel", "howPanel", "questPanel", "workshopPanel", "bankPanel"].forEach(id => $(id).classList.toggle("show", id === panelId));
     if (panelId !== "questPanel") clearInterval(questTimer);
     if (panelId === "menuPanel") { refreshHome(); $("questStrip").classList.remove("show"); stopReveal(); }
   }
@@ -92,7 +92,7 @@
     applyPilot();
     loadAccount();
     Workshop.init({ apiCall, show, esc, setStatus, getToken: () => S.token, openSignIn: openPilotName, Art,
-      current: () => S.pilot, usePilot: id => { pickPilot(id); }, addPilot, removePilots, announce });
+      current: () => S.pilot, faceUrl: id => dataUrl(pilotViews(id).front), usePilot: id => { pickPilot(id); }, addPilot, removePilots, announce });
     $("playBtn").onclick = play;
     $("pilotChip").onclick = openPilotName;
     $("lbBtn").onclick = openLeaderboard;
@@ -107,6 +107,7 @@
     $("pilotSave").onclick = savePilotName;
     $("signOut").onclick = signOut;
     $("workshopBtn").onclick = () => Workshop.open();
+    $("bankBtn").onclick = () => Workshop.openBank();
     $("pilotInput").addEventListener("keydown", e => { if (e.key === "Enter") savePilotName(); });
     setupFullscreen();
     setupSound();
@@ -318,7 +319,7 @@
   function buildPilotPicker() {
     const box = $("pilotPick");
     box.innerHTML = "";
-    Art.PILOTS.forEach(p => {
+    Art.PILOTS.filter(p => !p.custom).forEach(p => {
       const b = document.createElement("button");
       b.className = "pilot-card"; b.dataset.pilot = p.id; b.setAttribute("role", "radio");
       b.style.setProperty("--pc", pilotColor(p.id));

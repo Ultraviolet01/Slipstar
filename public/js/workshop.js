@@ -89,6 +89,24 @@
     }
     return added;
   }
+  // The bank: every finished pilot of this player, to pick from
+  function renderBank() {
+    const grid = $("bankGrid"), empty = $("bankEmpty");
+    grid.innerHTML = "";
+    const list = data && data.signedIn ? data.wishes.filter(w => w.status === "ready" && mine.has(w.pilot)) : [];
+    empty.style.display = list.length ? "none" : "";
+    empty.textContent = !D.getToken() ? "Sign in with Google to see your pilots."
+      : data && data.wishes.some(active) ? "Your pilot is still being built. It will show up here by itself."
+      : "You haven't built a pilot yet. Build one and it will be kept here.";
+    list.forEach(w => {
+      const c = document.createElement("div"), on = D.current() === w.pilot;
+      c.className = "bank-card" + (on ? " on" : ""); c.style.setProperty("--pc", (data.colours[w.colour] || {}).shell || "#5ef0c0");
+      c.innerHTML = '<img alt="" src="' + D.faceUrl(w.pilot) + '"><b>' + D.esc(w.name) + "</b><small>" + D.esc(w.vibe) + "</small>";
+      const b = document.createElement("button"); b.type = "button"; b.textContent = on ? "IN USE" : "FLY WITH " + w.name; b.disabled = on;
+      b.onclick = () => { D.usePilot(w.pilot); D.show("menuPanel"); };
+      c.appendChild(b); grid.appendChild(c);
+    });
+  }
   function renderList() {
     const box = $("wsList"), empty = $("wsEmpty");
     box.innerHTML = "";
@@ -137,7 +155,7 @@
       const added = await syncPilots();
       const fresh = data.wishes.find(w => added.includes(w.pilot) && wasActive.has(w.id));
       if (fresh) { D.usePilot(fresh.pilot); D.announce(fresh.name + " is built and selected. Press PLAY!"); }
-      renderList();
+      renderList(); renderBank();
     } catch (e) { if ($("workshopPanel").classList.contains("show")) D.setStatus($("wsStatus"), e.offline ? "The server isn't reachable from here. The workshop works on the deployed site." : e.message, "err"); }
     if (data && data.signedIn && data.wishes.some(active)) {
       timer = setTimeout(refresh, 6000);
@@ -149,6 +167,8 @@
     init(deps) {
       D = deps;
       $("wsBack").onclick = () => D.show("menuPanel");
+      $("bankBack").onclick = () => D.show("menuPanel");
+      $("bankBuild").onclick = () => root.SlipWorkshop.open();
       $("wsName").addEventListener("input", () => { $("wsName").value = $("wsName").value.replace(/[^A-Za-z]/g, "").slice(0, 10); preview(); });
       $("wsVibe").addEventListener("change", () => { pick.vibe = $("wsVibe").value; });
       $("wsForm").addEventListener("submit", async e => {
@@ -166,6 +186,7 @@
       });
     },
     open() { D.show("workshopPanel"); D.setStatus($("wsStatus"), ""); refresh(); },
+    openBank() { D.show("bankPanel"); data ? renderBank() : (D.getToken() ? $("bankEmpty").textContent = "Loading your pilots..." : renderBank()); refresh(); },
     // After sign-in or a page load: bring the player's own finished pilots into the game
     load() { if (D.getToken()) refresh(); },
     // After sign-out: take every custom pilot back out so the next player on this device never sees them

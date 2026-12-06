@@ -83,7 +83,10 @@ cli.status = "done"; await page.waitForFunction(() => /READY/.test(document.getE
 ok(/FLYING WITH FROSTY/.test(await page.locator("#wsList .ws-fly").innerText()), "the finished pilot is picked straight away, no preview link"); await shot("09-workshop-ready");
 ok((await page.locator("#wsList a").count()) === 0, "no separate link to a preview");
 await page.click("#wsBack");
-ok((await page.locator(".pilot-card").count()) === 4 && (await page.locator('.pilot-card.on[data-pilot="frosty"]').count()) === 1, "FROSTY is in the home picker and selected");
+ok((await page.locator(".pilot-card").count()) === 3, "the home picker keeps the 3 standard pilots");
+await page.click("#bankBtn"); await page.waitForSelector("#bankGrid .bank-card"); await shot("09a2-my-pilots");
+ok(/FROSTY/.test(await page.locator("#bankGrid").innerText()) && /IN USE/.test(await page.locator("#bankGrid").innerText()), "My pilots lists FROSTY, in use");
+await page.click("#bankBack");
 ok(/FROSTY/.test(await page.locator("#pilotBlurb").textContent()), "home shows FROSTY as the chosen pilot"); await shot("09b-home-frosty");
 // fly with it: the run goes to the real board with FROSTY as the pilot
 await page.click("#playBtn"); await page.waitForTimeout(1200);

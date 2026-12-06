@@ -1030,3 +1030,12 @@ body.game-over #dist, body.game-over #distM, body.game-over #score { visibility:
 @keyframes wsSwap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes wsPop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ws-card, .ws-thumb, .ws-scan, .ws-dots i, .ws-shimmer i, .ws-msg { animation: none !important; } }
+
+/* My pilots: the bank of pilots a player built */
+.bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+.bank-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px 10px; border-radius: 16px; border: 2px solid var(--line); background: rgba(255,255,255,0.04); text-align: center; }
+.bank-card.on { border-color: var(--pc); box-shadow: 0 0 0 2px var(--pc); }
+.bank-card img { width: 92px; height: 92px; object-fit: contain; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%); }
+.bank-card b { font: 16px 'Bungee', Impact, sans-serif; letter-spacing: 1px; }
+.bank-card small { opacity: .7; }
+.bank-card button { margin-top: 6px; }

@@ -157,6 +157,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg>
       <span>Quests</span><i class="new-dot" aria-hidden="true"></i>
     </button>
+    <button id="bankBtn" class="icon-btn" title="The pilots you have built">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span>My pilots</span>
+    </button>
     <button id="workshopBtn" class="icon-btn" title="Ask for a new pilot, built by a Netlify Agent Runner">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>
       <span>Workshop</span>
@@ -244,6 +248,17 @@
 
 <!-- Pilot name: shown on the Ranks. Nobody needs one to play. -->
 <!-- Pilot Workshop: ask for a new pilot, a Netlify Agent Runner builds it -->
+<div id="bankPanel" class="panel">
+  <div class="wrap">
+    <div class="row"><button id="bankBack" class="ghost">Back</button></div>
+    <h2>My pilots</h2>
+    <div class="status">The pilots you built in the Workshop. Pick one to fly with, then press PLAY. Only you can see them.</div>
+    <div id="bankGrid" class="bank-grid"></div>
+    <div id="bankEmpty" class="status"></div>
+    <div class="row"><button id="bankBuild">Build a new pilot</button></div>
+  </div>
+</div>
+
 <div id="workshopPanel" class="panel">
   <div class="wrap">
     <div class="row"><button id="wsBack" class="ghost">Back</button></div>
