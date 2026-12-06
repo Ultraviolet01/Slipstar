@@ -1,0 +1,6 @@
+[build]
+  publish = "public"
+
+# Netlify Server runs the backend in netlify/server/index.mjs (path is set in that file).
+[server]
+  size = "small"
