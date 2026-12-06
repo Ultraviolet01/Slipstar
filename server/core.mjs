@@ -242,12 +242,12 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
   async function launch(w) {
     try {
       if (!siteId()) throw new Error("WISH_PROJECT (the site id) is not set");
-      // The backend picks the agent, never the player: cheapest first, and the next one if Netlify refuses it. Claude (known to work) is last.
-      const order = (env.WISH_AGENTS || "gemini,codex,claude").split(",").map((x) => x.trim()).filter(Boolean);
+      // The backend picks the model, never the player: Claude Haiku 5.5 (the cheap one) first, then Claude's default if Netlify refuses that model id.
+      const tries = [{ agent: "claude", model: env.WISH_MODEL || "claude-haiku-5-5" }, { agent: "claude" }];
       let j, last;
-      for (const agent of order) {
-        try { j = await agentApi("POST", "/agent_runners?site_id=" + encodeURIComponent(siteId()), { prompt: buildPrompt(w.spec, w.name), agent }); last = null; break; }
-        catch (e) { last = e; console.error("agent " + agent + " refused:", e.message); if (/HTTP (401|402|403)/.test(e.message)) break; }
+      for (const t of tries) {
+        try { j = await agentApi("POST", "/agent_runners?site_id=" + encodeURIComponent(siteId()), { prompt: buildPrompt(w.spec, w.name), ...t }); last = null; break; }
+        catch (e) { last = e; console.error("agent " + JSON.stringify(t) + " refused:", e.message); if (/HTTP (401|402|403)/.test(e.message)) break; }
       }
       if (last) throw last;
       const taskId = j.id || j.task_id || j.taskId || j.task?.id;

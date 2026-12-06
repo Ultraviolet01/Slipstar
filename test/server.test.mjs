@@ -128,7 +128,8 @@ test("workshop: a wish launches an Agent Runner task, status is followed, previe
   const create = calls.find((c) => c[0] === "POST" && c[1].startsWith("/agent_runners"));
   assert.ok(create, "an Agent Runner task was created");
   assert.equal(create[1], "/agent_runners?site_id=site-123");
-  assert.equal(create[2].agent, "gemini", "the cheapest agent is tried first");
+  assert.equal(create[2].agent, "claude");
+  assert.equal(create[2].model, "claude-haiku-5-5", "the cheap model is used");
   const prompt = create[2].prompt;
   assert.match(prompt, /art\.js/);
   assert.match(prompt, /name: "FROSTY"/);
@@ -294,13 +295,13 @@ test("workshop: each player has their own hangar that keeps what they built", as
   assert.deepEqual(anon.wishes, []);
 });
 
-test("workshop: if the cheapest agent is refused the next one is used, automatically", async () => {
+test("workshop: if the model id is refused, Claude's default is used automatically", async () => {
   const tried = [];
-  const agentApi = async (m, path, body) => { if (m === "POST") { tried.push(body.agent); if (body.agent !== "claude") throw new Error("HTTP 400: unknown agent"); return { id: "t9" }; } return { state: "running" }; };
+  const agentApi = async (m, path, body) => { if (m === "POST") { tried.push(body.model || "default"); if (body.model) throw new Error("HTTP 400: unknown model"); return { id: "t9" }; } return { state: "running" }; };
   const { call, join, settle } = setup({ agentApi });
   const me = await join("acct-fallback", "Fallback");
   await call("POST", "/api/wish", { name: "Frosty", description: "A cool robot with a halo and a glowing blue visor" }, me.token);
   await settle();
-  assert.deepEqual(tried, ["gemini", "codex", "claude"]);
+  assert.deepEqual(tried, ["claude-haiku-5-5", "default"]);
   assert.equal((await call("GET", "/api/wishes", null, me.token)).body.wishes[0].status, "queued");
 });
