@@ -3,13 +3,12 @@
 import crypto from "node:crypto";
 import { execFile } from "node:child_process";
 import { googleVerifier } from "./google.mjs";
-import { createRequire } from "node:module";
+import Traits from "../public/js/traits.js";
+import Quests from "../public/js/quests.js";
 import { mutate } from "./store.mjs";
 import { WISH_COLOURS, WISH_VIBES, ACCESSORIES, buildPrompt, colourFor, EXISTING_PILOTS } from "./wish.mjs";
 
 // The game's own distance maths (the same file the browser runs), so the server and the game always agree
-const Traits = createRequire(import.meta.url)("../public/js/traits.js");
-const Quests = createRequire(import.meta.url)("../public/js/quests.js");
 const maxMeters = (seconds) => Traits.maxPossibleMeters(seconds) + 5;
 const NAME_RE = /^[A-Za-z][A-Za-z0-9_]{2,15}$/;
 
