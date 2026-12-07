@@ -23,9 +23,16 @@
   }
   function buildForm() {
     $("wsEx").innerHTML = "";
-    (data.examples || []).forEach(t => {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = t;
-      b.onclick = () => { $("wsDesc").value = t; countDesc(); preview(); }; $("wsEx").appendChild(b);
+    const use = t => { $("wsDesc").value = t; countDesc(); preview(); };
+    const ex = data.examples || [];
+    if (ex.length) {
+      const s = document.createElement("button"); s.type = "button"; s.className = "ws-surprise"; s.textContent = "Surprise me";
+      s.onclick = () => use(ex[Math.floor(Math.random() * ex.length)]); $("wsEx").appendChild(s);
+    }
+    ex.forEach(t => {
+      const b = document.createElement("button"); b.type = "button"; b.title = t;
+      b.textContent = t.split(/ with | in | and |,/)[0].replace(/^An? /, "");   // e.g. "cheerful snowman pilot"
+      b.onclick = () => use(t); $("wsEx").appendChild(b);
     });
     $("wsSend").disabled = !data.enabled;
     if (!data.enabled) D.setStatus($("wsStatus"), "The workshop is closed right now.", "err");

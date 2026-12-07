@@ -299,7 +299,7 @@
       let gained = false;
       while (meter >= P.stardustPerLife && lives < P.maxLives) { meter -= P.stardustPerLife; lives++; gained = true; }
       if (lives >= P.maxLives) meter = Math.min(meter, P.stardustPerLife);
-      if (gained) { popup("EXTRA LIFE", "#6ee7a8"); sfx("life"); }
+      if (gained) { popup("EXTRA LIFE", "#6ee7a8"); sfx("life"); hud.lives.classList.remove("gain"); void hud.lives.offsetWidth; hud.lives.classList.add("gain"); }
     }
 
     function activate(type, zoneId, fromMystery) {
@@ -359,9 +359,11 @@
       const key = runDust + "|" + meter + "|" + lives + "|" + bankLives;
       if (key !== lastHud) {
         lastHud = key;
-        hud.dust.textContent = lives >= P.maxLives ? "MAX" : String(runDust);
-        hud.bar.style.width = (Math.min(1, lives / P.maxLives) * 100) + "%";
-        hud.lives.innerHTML = lives + (bankLives > 0 ? ' <span class="bank" title="Streak lives">+' + bankLives + "</span>" : "");
+        // Three life slots (a filled heart per life in stock) plus any banked streak lives
+        let pips = "";
+        for (let k = 0; k < P.maxLives; k++) pips += '<i class="pip' + (k < lives ? " on" : "") + '">&#9829;</i>';
+        hud.lives.innerHTML = pips + (bankLives > 0 ? ' <span class="bank" title="Streak lives">+' + bankLives + "</span>" : "");
+        hud.lives.setAttribute("aria-label", lives + " of " + P.maxLives + " lives" + (bankLives > 0 ? ", plus " + bankLives + " streak lives" : ""));
       }
       // Active power-up icons with countdown rings
       ["dash", "magnet", "slow", "radar"].forEach(t => {

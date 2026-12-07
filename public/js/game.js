@@ -874,7 +874,7 @@
       const pts = score();
       setText(hud.dist, pts.toLocaleString() + " pts");
       setText(hud.distM, m.toLocaleString() + " m");
-      setText(hud.speed, "x" + ((speed || G.baseSpeed) / G.baseSpeed).toFixed(1));
+      setText(hud.speed, "SPEED x" + ((speed || G.baseSpeed) / G.baseSpeed).toFixed(1));
       setText(hud.zoneLabel, zoneText(root.SlipTraits.zoneAt(m)));
       // Passing your best distance: celebrate once per run
       const value = pts;

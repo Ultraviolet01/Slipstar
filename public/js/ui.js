@@ -57,7 +57,8 @@
       ? "Drag to fly the rocket up, down, left and right."
       : "Move the mouse to fly the rocket. Or use the keyboard: W/A/S/D or the arrow keys. The rocket stays put when you let go. F for full screen. P to pause.";
   }
-  const startText = () => (isTouch ? "Tap to start" : "Press Space or click to start");
+  // One short line on the ready screen (the full controls are in How to play, and the sign-in hint is on the game-over screen)
+  const startText = () => (isTouch ? "Drag to fly · tap to start" : "Mouse or arrow keys to fly · Space or click to start");
   const portraitTip = () => (window.innerHeight > window.innerWidth ? "Tip: turn your phone sideways for a bigger view." : "");
 
 
@@ -164,6 +165,7 @@
     track.style.transition = instant ? "none" : "";
     track.style.transform = "translateX(" + (-howPage * 100) + "%)";
     $("howStep").textContent = (howPage + 1) + " / " + HOW_PAGES;
+    $("howPanel").scrollTop = 0;
     [...$("howDots").children].forEach((d, k) => { d.classList.toggle("on", k === howPage); d.setAttribute("aria-selected", k === howPage); });
     $("howPrev").style.visibility = howPage ? "visible" : "hidden";
     const last = howPage === HOW_PAGES - 1;
@@ -370,7 +372,8 @@
     $("pilotChipText").textContent = S.name || (S.token ? "Set pilot name" : "Sign in");
     $("pilotChip").classList.toggle("signin", !S.token);
     $("pilotDot").classList.toggle("on", !!S.name);
-    $("keyHint").textContent = "Press SPACE to play  ·  ← → to change pilot  ·  F for full screen";
+    $("keyHint").textContent = isTouch ? "" : "SPACE to play · ← → pilot · F full screen";
+    ["questBtn", "bankBtn", "workshopBtn"].forEach(id => { const b = $(id); b.classList.toggle("needs-signin", !S.token); b.title = (S.token ? b.dataset.t : b.dataset.t + " (sign in first)"); });
     placeHero();
   }
   // On tall screens, place the home screen rocket in the gap between PLAY and the bottom buttons
@@ -419,10 +422,8 @@
   function renderReady() {
     const p = pilotInfo(S.pilot);
     setMsg("READY, " + p.name, [
-      "Best score on this device: " + readNum(BEST_KEY).toLocaleString() + " pts",
       S.bankLives ? ["Streak lives: " + S.bankLives + " banked. Used after your gift lives run out", "good"] : "",
       S.runStatus.text ? [S.runStatus.text, S.runStatus.kind] : "",
-      controlsText(),
       portraitTip(),
       startText(),
     ]);
@@ -433,7 +434,7 @@
     S.runId = null;
     const req = ++S.sessionReq;
     if (!S.token || !S.name) {
-      S.runStatus = { text: "Not on the Ranks: sign in with Google and set a pilot name (top right on the home screen) to get ranked", kind: "" };
+      S.runStatus = { text: "", kind: "" };   // signed out: no nag here, the game-over screen says how to join the Ranks
       renderReady();
       autoStartIfWaiting();
       return;
@@ -584,7 +585,7 @@
         document.body.classList.add("game-over");
         goAnim = requestAnimationFrame(tick);
       };
-      if (newBest) showHighScore(value, prevBest, showCard);   // a new best gets its own moment first
+      if (newBest && value >= 500) showHighScore(value, prevBest, showCard);   // a new best gets its own moment first
       else showCard();
     }, 550);
   }
@@ -847,7 +848,7 @@
     $("nameBlock").style.display = signedIn ? "" : "none";
     if (!signedIn) { setupGoogle(); return; }
     $("pilotInput").value = S.name || "";
-    setStatus($("pilotStatus"), S.name ? "You're flying as " + S.name + "." : "Signed in. Now pick the name other pilots will see.");
+    setStatus($("pilotStatus"), S.name ? "You're flying as " + S.name + "." : "");
     setTimeout(() => $("pilotInput").focus(), 50);
   }
   async function savePilotName() {
@@ -1155,7 +1156,7 @@
       '<div class="qbadges">' + all.map(b => '<button class="qb' + (mine[b.id] ? " on" : "") + (r.pin === b.id ? " pinned" : "") + '" data-id="' + b.id + '" title="' + esc(b.name) + '">' +
         badgeIcon(b, mine[b.id] ? mine[b.id].tier : -1) + (r.pin === b.id ? '<span class="qpin">' + GLYPHS.pin + "</span>" : "") + "</button>").join("") + "</div>" +
       '<div class="qbinfo" id="qbInfo">Tap a badge to see how to earn it and how rare it is.</div>' +
-      '<p class="lb-rule">Quests and badges are kept on this device. Dailies reset at 00:00 UTC, the weekly quest on Monday. Badges level up: Bronze, Silver, Gold, Platinum.</p>';
+      '<p class="lb-rule">Quests, badges and streaks are saved to your pilot account. Dailies reset at 00:00 UTC, the weekly quest on Monday. Badges level up: Bronze, Silver, Gold, Platinum.</p>';
     [...document.querySelectorAll("#questBody .qb")].forEach(el => { el.onclick = () => badgeInfo(r, el.dataset.id); });
     const tick = () => {
       const now = Date.now() + skew;

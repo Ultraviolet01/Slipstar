@@ -11,25 +11,25 @@
 <meta property="og:image" content="logo-512.png">
 <!-- Start downloading three.js and every game script at once (they still run in order, below) -->
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-<link rel="preload" as="script" href="vendor/three.min.js?v=20261206c">
-<link rel="preload" as="script" href="js/config.js?v=20261206c">
-<link rel="preload" as="script" href="js/traits.js?v=20261206c">
-<link rel="preload" as="script" href="js/quests.js?v=20261206c">
-<link rel="preload" as="script" href="js/demo.js?v=20261206c">
-<link rel="preload" as="script" href="js/audio.js?v=20261206c">
-<link rel="preload" as="script" href="js/art.js?v=20261206c">
-<link rel="preload" as="script" href="js/looks.js?v=20261206c">
-<link rel="preload" as="script" href="js/card.js?v=20261206c">
-<link rel="preload" as="script" href="js/scenery.js?v=20261206c">
-<link rel="preload" as="script" href="js/pickups.js?v=20261206c">
-<link rel="preload" as="script" href="js/game.js?v=20261206c">
-<link rel="preload" as="script" href="js/ui.js?v=20261206c">
+<link rel="preload" as="script" href="vendor/three.min.js?v=20261207c">
+<link rel="preload" as="script" href="js/config.js?v=20261207c">
+<link rel="preload" as="script" href="js/traits.js?v=20261207c">
+<link rel="preload" as="script" href="js/quests.js?v=20261207c">
+<link rel="preload" as="script" href="js/demo.js?v=20261207c">
+<link rel="preload" as="script" href="js/audio.js?v=20261207c">
+<link rel="preload" as="script" href="js/art.js?v=20261207c">
+<link rel="preload" as="script" href="js/looks.js?v=20261207c">
+<link rel="preload" as="script" href="js/card.js?v=20261207c">
+<link rel="preload" as="script" href="js/scenery.js?v=20261207c">
+<link rel="preload" as="script" href="js/pickups.js?v=20261207c">
+<link rel="preload" as="script" href="js/game.js?v=20261207c">
+<link rel="preload" as="script" href="js/ui.js?v=20261207c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="css/style.css?v=20261206c">
-<link rel="stylesheet" href="css/holiday.css?v=20261207b">
+<link rel="stylesheet" href="css/style.css?v=20261207c">
+<link rel="stylesheet" href="css/holiday.css?v=20261207c">
 </head>
 <body>
 <!-- In-game HUD -->
@@ -55,8 +55,8 @@
   <button id="hudFsBtn" class="ghost fs-btn" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-open" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-close" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
   <div id="nearMiss">NEAR MISS +50</div>
   <div id="dustBox">
-    <div class="dust-row"><span class="dust-gem"></span><span id="dustCount">0/100</span><span class="lives">LIVES <b id="livesCount">0</b></span></div>
-    <div class="dust-track"><div id="dustBar"></div></div>
+    <div class="dust-row" aria-label="Extra lives"><span class="lives-lab">LIVES</span><span class="lives" id="livesCount" aria-live="polite"></span></div>
+    <span id="dustCount" hidden></span><div class="dust-track" hidden><div id="dustBar"></div></div>
   </div>
   <div id="powerBar"></div>
   <div id="pickupPop"></div>
@@ -156,15 +156,15 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3a5 5 0 0 1-10 0V4z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 12v4M8 20h8M9 16h6v4H9z"/></svg>
       <span>Ranks</span>
     </button>
-    <button id="questBtn" class="icon-btn" title="Daily quests and your streak">
+    <button id="questBtn" class="icon-btn" title="Daily quests and your streak" data-t="Daily quests and your streak">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg>
       <span>Quests</span><i class="new-dot" aria-hidden="true"></i>
     </button>
-    <button id="bankBtn" class="icon-btn" title="The pilots you have built">
+    <button id="bankBtn" class="icon-btn" title="The pilots you have built" data-t="The pilots you have built">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
       <span>My pilots</span>
     </button>
-    <button id="workshopBtn" class="icon-btn" title="Ask for a new pilot, built by a Netlify Agent Runner">
+    <button id="workshopBtn" class="icon-btn" title="Ask for a new pilot, built by a Netlify Agent Runner" data-t="Ask for a new pilot, built by a Netlify Agent Runner">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>
       <span>Workshop</span>
     </button>
@@ -265,8 +265,7 @@
 <!-- Pilot Workshop: ask for a new pilot, a Netlify Agent Runner builds it -->
 <div id="bankPanel" class="panel">
   <div class="wrap">
-    <div class="row"><button id="bankBack" class="ghost">Back</button></div>
-    <h2>My pilots</h2>
+    <div class="panel-head"><button id="bankBack" class="ghost">Back</button><h2>My pilots</h2><span class="ph-spacer" aria-hidden="true"></span></div>
     <div class="status">The pilots you built in the Workshop. Pick one to fly with, then press PLAY. Only you can see them.</div>
     <div id="bankGrid" class="bank-grid"></div>
     <div id="bankEmpty" class="status"></div>
@@ -276,8 +275,7 @@
 
 <div id="workshopPanel" class="panel">
   <div class="wrap">
-    <div class="row"><button id="wsBack" class="ghost">Back</button></div>
-    <h2>Pilot Workshop</h2>
+    <div class="panel-head"><button id="wsBack" class="ghost">Back</button><h2>Pilot Workshop</h2><span class="ph-spacer" aria-hidden="true"></span></div>
     <div class="status">Describe a brand new pilot in your own words. A Netlify Agent Runner draws it for you, then you can fly with it.</div>
     <div class="ws-grid">
       <form id="wsForm" class="card">
@@ -285,7 +283,7 @@
         <label class="ws-l">Name<input id="wsName" maxlength="10" autocomplete="off" spellcheck="false" placeholder="FROSTY"></label>
         <label class="ws-l">Describe your pilot<textarea id="wsDesc" rows="4" maxlength="200" spellcheck="true" placeholder="A cheerful snowman pilot with a carrot nose, a striped red scarf and round coal goggles"></textarea></label>
         <div class="ws-count"><span>Say how it looks: hat, face, outfit, colours, style.</span><span id="wsCount">0/200</span></div>
-        <div class="ws-l">Need an idea? Tap one<div id="wsEx" class="ws-ex"></div></div>
+        <div class="ws-l">Need an idea?<div id="wsEx" class="ws-ex"></div></div>
         <button id="wsSend" type="submit">Ask the builder</button>
         <div id="wsStatus" class="status"></div>
       </form>
@@ -301,8 +299,7 @@
 
 <div id="pilotPanel" class="panel">
   <div class="wrap">
-    <div class="row"><button id="pilotBack" class="ghost">Back</button></div>
-    <h2 id="pilotTitle">Connect with Google</h2>
+    <div class="panel-head"><button id="pilotBack" class="ghost">Back</button><h2 id="pilotTitle">Connect with Google</h2><span class="ph-spacer" aria-hidden="true"></span></div>
     <div class="card">
       <div id="signInBlock">
         <div class="status">Sign in with your Google account to join the Ranks. Everyone can play without signing in, but only signed-in pilots get ranked. We never see or keep your email address.</div>
@@ -310,13 +307,12 @@
         <div id="googleStatus" class="status"></div>
       </div>
       <div id="nameBlock" style="display:none">
-        <div class="status">Signed in with Google. Pick the name other pilots will see on the Ranks.</div>
+        <div class="status">You are signed in. Pick the name other pilots will see on the Ranks (3 to 16 letters, numbers or underscores, starting with a letter).</div>
         <div class="row">
           <input id="pilotInput" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Pilot name">
           <button id="pilotSave">Save</button>
         </div>
         <div id="pilotStatus" class="status"></div>
-        <div class="status">3 to 16 letters, numbers or underscores, starting with a letter.</div>
         <div class="row"><button id="signOut" class="ghost">Sign out</button></div>
       </div>
     </div>
@@ -351,7 +347,7 @@
       <button id="questBack" class="ghost">Back</button>
       <div class="lb-title">
         <h2>QUESTS</h2>
-        <div class="lb-sub">EARN BADGES &middot; KEEP YOUR STREAK</div>
+        <div class="lb-sub">BADGES &middot; STREAKS</div>
       </div>
       <button id="questRefresh" class="ghost" title="Refresh">Refresh</button>
     </div>
@@ -390,7 +386,7 @@ window.addEventListener("error", function (e) {
 });
 function loadScript(src, ok, fail) {
   var s = document.createElement("script");
-  s.src = src + "?v=20261206c"; s.onload = ok; s.onerror = fail;
+  s.src = src + "?v=20261207c"; s.onload = ok; s.onerror = fail;
   document.head.appendChild(s);
 }
 function loadAll(list, done) {
