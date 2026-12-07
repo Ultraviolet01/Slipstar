@@ -240,18 +240,18 @@ test("streak: 3 days in a row banks 1 life, 6 days +2, saved to the account; a m
   const { call, join, advance } = setup({}, SEASON);
   const Traits = (await import("node:module")).createRequire(import.meta.url)("../public/js/traits.js");
   const me = await join("acct-streak", "Streaker");
-  const metres = Math.floor(Traits.maxPossibleMeters(130));
+  const metres = Math.floor(Traits.maxPossibleMeters(140));
   // a "full day": enough runs to finish the three dailies and fly well over 5 minutes
   async function fullDay() {
     let last;
     for (let i = 0; i < 8; i++) {
       const { body: s } = await call("POST", "/api/run/start", { pilot: "rookie" }, me.token);
-      advance(131_000);
-      const r = await call("POST", "/api/run/finish", { runId: s.runId, meters: metres, durationMs: 130_000, stardust: 3000, powerups: 100, horns: 20, nearMisses: 300 }, me.token);
+      advance(141_000);
+      const r = await call("POST", "/api/run/finish", { runId: s.runId, meters: metres, durationMs: 140_000, stardust: 3000, powerups: 100, horns: 20, nearMisses: 300 }, me.token);
       assert.equal(r.body.status, "validated");
       last = r.body.quests;
     }
-    advance(DAY - 8 * 131_000);
+    advance(DAY - 8 * 141_000);
     return last;
   }
   const lives = [];

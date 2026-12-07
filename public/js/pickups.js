@@ -1,12 +1,11 @@
 /*
- * Pickups: collectibles (Gifts, Golden Bell) and power-ups (Dash, Magnet, Slow-Mo, Nova, Radar, Mystery Box).
+ * Pickups: collectibles (Gifts, Golden Bell) and Christmas power-ups (Holly Shield, Tiny Elf, Silent Night, Gift Rain, Elf Helpers, Santa's Surprise).
  *
  * - Nothing spawns before pickups.firstAt seconds; pickups can appear anywhere, risky spots included.
  * - The same power-up type is never on screen twice at once.
  * - Picking up a power-up that is already running adds its base time on top.
  * - Christmas rule: every gift (stardustPerLife = 1) gives an extra life (max maxLives). A crash with a life in stock
  *   uses it: the run continues with reviveSeconds of protection.
- * - Radar only appears in the Deep Cosmic Zone.
  * Tuning lives in js/config.js (game.pickups).
  */
 (function (root) {
@@ -14,11 +13,11 @@
   const rand = (a, b) => a + Math.random() * (b - a);
 
   const TYPES = {
-    dash: { name: "SLEIGH DASH", color: "#ffb84d", seconds: P.dashSeconds },
-    magnet: { name: "CANDY CANE", color: "#4fd1ff", seconds: P.magnetSeconds },
-    slow: { name: "FROST", color: "#b48cff", seconds: P.slowSeconds },
-    nova: { name: "STAR BLAST", color: "#ffffff", seconds: 0 },
-    radar: { name: "ELF RADAR", color: "#4fe0c5", seconds: P.radarSeconds, zones: ["deep"] },
+    dash: { name: "HOLLY SHIELD", color: "#ffb84d", seconds: P.shieldSeconds },   // internal key "dash": absorbs the next crash
+    magnet: { name: "TINY ELF", color: "#4fd1ff", seconds: P.magnetSeconds },   // internal key "magnet": the rocket shrinks, a smaller hitbox
+    slow: { name: "SILENT NIGHT", color: "#b48cff", seconds: P.slowSeconds },   // internal key "slow": no new obstacles appear
+    nova: { name: "GIFT RAIN", color: "#ffffff", seconds: 0 },   // internal key "nova": a shower of gifts (lives)
+    radar: { name: "ELF HELPERS", color: "#4fe0c5", seconds: P.radarSeconds },   // internal key "radar": elves zap rocks in your path
     mystery: { name: "SANTA'S SURPRISE", color: "#ffd84d", seconds: 0 },
   };
   const WEIGHTS = { dash: 1, magnet: 1, slow: 1, nova: 0.6, radar: 1.2, mystery: 0.8 };
@@ -58,27 +57,29 @@
     // Thick line: dark outline first, then the line
     const line = (path, w) => { if (!disk) { path(); g.lineWidth = w + 12; g.strokeStyle = INK; g.stroke(); } path(); g.lineWidth = w; g.strokeStyle = FILL; g.stroke(); };
     const poly = pts => () => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
-    if (type === "dash") {   // Santa's sleigh: curved runner, red body, gift on the back
-      line(() => { g.beginPath(); g.moveTo(14, 96); g.lineTo(98, 96); g.quadraticCurveTo(122, 96, 118, 70); }, 9);
-      solid(() => { g.beginPath(); g.moveTo(24, 50); g.lineTo(104, 50); g.quadraticCurveTo(100, 84, 84, 88); g.lineTo(36, 88); g.quadraticCurveTo(26, 78, 24, 50); g.closePath(); });
-      line(() => { g.beginPath(); g.moveTo(40, 96); g.lineTo(40, 88); g.moveTo(80, 96); g.lineTo(80, 88); }, 8);
-      g.fillStyle = disk ? "#ffffff" : "#ff3b4e"; g.beginPath(); g.rect(34, 24, 28, 26); g.fill();
-      g.fillStyle = disk ? col : "#ffd84a"; g.fillRect(46, 24, 5, 26);
-    } else if (type === "magnet") {   // candy cane
-      const cane = () => { g.beginPath(); g.moveTo(44, 114); g.lineTo(44, 50); g.arc(66, 50, 22, Math.PI, 0); };
-      line(cane, 24);
-      g.save(); cane(); g.lineWidth = 24; g.setLineDash([12, 12]); g.lineCap = "butt"; g.strokeStyle = disk ? "#0b1020" : "#ff3b4e"; g.stroke(); g.restore();
-    } else if (type === "slow") {   // snowflake
-      const arms = () => { g.beginPath(); for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; g.moveTo(64 - Math.cos(a) * 46, 64 - Math.sin(a) * 46); g.lineTo(64 + Math.cos(a) * 46, 64 + Math.sin(a) * 46); } };
-      line(arms, 10);
-      const twigs = () => { g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, bx = 64 + Math.cos(a) * 30, by = 64 + Math.sin(a) * 30; [-0.7, 0.7].forEach(d => { g.moveTo(bx, by); g.lineTo(bx + Math.cos(a + d) * 14, by + Math.sin(a + d) * 14); }); } };
-      line(twigs, 7);
-    } else if (type === "nova") {   // five-point tree star
-      solid(() => { g.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 - Math.PI / 2, r = k % 2 ? 24 : 54; g.lineTo(64 + Math.cos(a) * r, 66 + Math.sin(a) * r); } g.closePath(); });
-    } else if (type === "radar") {   // Christmas tree with a star
-      solid(() => { g.beginPath(); g.moveTo(64, 14); g.lineTo(96, 58); g.lineTo(80, 58); g.lineTo(104, 94); g.lineTo(24, 94); g.lineTo(48, 58); g.lineTo(32, 58); g.closePath(); });
-      g.fillStyle = disk ? "#ffffff" : "#7a4a1d"; g.fillRect(56, 94, 16, 18);
-      g.fillStyle = disk ? "#0b1020" : col; [[56, 78], [76, 70], [66, 48], [90, 86]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); });
+    if (type === "dash") {   // Holly Shield: a shield with holly leaves and red berries
+      solid(() => { g.beginPath(); g.moveTo(64, 12); g.lineTo(108, 28); g.quadraticCurveTo(108, 84, 64, 116); g.quadraticCurveTo(20, 84, 20, 28); g.closePath(); });
+      g.fillStyle = disk ? "#ffffff" : "#3ddc84";
+      [[-1, 0], [1, 0]].forEach(([sx]) => { g.beginPath(); g.moveTo(64, 70); g.quadraticCurveTo(64 + sx * 26, 36, 64 + sx * 36, 62); g.quadraticCurveTo(64 + sx * 26, 78, 64, 70); g.fill(); });
+      g.fillStyle = disk ? "#0b1020" : "#ff3b4e"; [[56, 72], [72, 72], [64, 84]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill(); });
+    } else if (type === "magnet") {   // Tiny Elf: a green elf hat with a bobble and a white brim
+      solid(() => { g.beginPath(); g.moveTo(26, 98); g.quadraticCurveTo(40, 40, 96, 22); g.quadraticCurveTo(76, 48, 102, 98); g.closePath(); });
+      g.fillStyle = disk ? "#0b1020" : "#3ddc84"; g.beginPath(); g.moveTo(34, 92); g.quadraticCurveTo(46, 50, 88, 32); g.quadraticCurveTo(70, 56, 92, 92); g.closePath(); g.fill();
+      line(() => { g.beginPath(); g.moveTo(20, 102); g.lineTo(108, 102); }, 16);
+      g.fillStyle = disk ? col : "#ffd84a"; g.beginPath(); g.arc(98, 22, 10, 0, Math.PI * 2); g.fill();
+    } else if (type === "slow") {   // Silent Night: a crescent moon and a star
+      const moon = () => { g.beginPath(); g.arc(58, 66, 40, Math.PI * 0.62, Math.PI * 1.62, false); g.bezierCurveTo(30, 40, 30, 100, 58 + Math.cos(Math.PI * 0.62) * 40 + 4, 66 + Math.sin(Math.PI * 0.62) * 40 - 2); g.closePath(); };
+      solid(moon);
+      g.fillStyle = disk ? "#ffffff" : "#ffd84a";
+      g.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 - Math.PI / 2, r = k % 2 ? 7 : 17; g.lineTo(96 + Math.cos(a) * r, 52 + Math.sin(a) * r); } g.closePath(); g.fill();
+    } else if (type === "nova") {   // Gift Rain: a wrapped gift with a ribbon
+      solid(() => { g.beginPath(); g.rect(24, 52, 80, 56); });
+      solid(() => { g.beginPath(); g.rect(18, 38, 92, 22); });
+      g.fillStyle = disk ? "#0b1020" : "#ff3b4e"; g.fillRect(56, 38, 16, 70); g.fillRect(24, 76, 80, 10);
+      g.beginPath(); g.ellipse(50, 30, 16, 10, -0.5, 0, Math.PI * 2); g.ellipse(78, 30, 16, 10, 0.5, 0, Math.PI * 2); g.fill();
+    } else if (type === "radar") {   // Elf Helpers: a star wand
+      line(() => { g.beginPath(); g.moveTo(26, 112); g.lineTo(74, 60); }, 12);
+      solid(() => { g.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 - Math.PI / 2, r = k % 2 ? 18 : 42; g.lineTo(86 + Math.cos(a) * r, 44 + Math.sin(a) * r); } g.closePath(); });
     } else if (type === "mystery") {   // bold question mark
       g.font = "900 104px 'Arial Black', Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
       if (!disk) { g.lineWidth = 14; g.strokeStyle = INK; g.strokeText("?", 64, 70); }
@@ -275,6 +276,13 @@
       }
     }
 
+    // Gift Rain: a shower of gifts falls toward the rocket from all over the screen; every gift is a life, so it refills them
+    function giftRain() {
+      for (let i = 0; i < 8; i++) {
+        addItem("stardust", null, rand(-api.boundX + 0.5, api.boundX - 0.5), rand(-api.boundY + 0.5, api.boundY - 0.5) + api.hitOffsetY, api.spawnZ() + 20 - i * 9);
+      }
+    }
+
     function onField() { return items.filter(i => i.kind === "power").map(i => i.type); }
 
     function spawnPower(zoneId) {
@@ -302,7 +310,7 @@
       const label = (fromMystery ? "MYSTERY: " : "") + TYPES[type].name;
       // Each power-up has its own tone; after a Mystery Box roll, the revealed power's tone follows
       if (fromMystery) { sfx("mystery"); setTimeout(() => sfx(type), 260); } else sfx(type);
-      if (type === "nova") { api.nova(); popup(label, TYPES.nova.color); return type; }
+      if (type === "nova") { giftRain(); popup(label, TYPES.nova.color); return type; }
       const extending = (active[type] || 0) > 0;
       active[type] = (extending ? active[type] : 0) + TYPES[type].seconds;
       activeMax[type] = active[type];
@@ -417,7 +425,7 @@
         if (t >= nextHorn) { addItem("horn", null, rand(-api.boundX + 0.5, api.boundX - 0.5), rand(-api.boundY + 0.5, api.boundY - 0.5) + api.hitOffsetY, api.spawnZ()); nextHorn = t + rand(80, 140); }
       }
       const p = api.player(), py = p.y + api.hitOffsetY;
-      const magnet = playing && (active.magnet || 0) > 0;
+      const magnet = false;   // (the old magnet pull is gone: this slot is now Tiny Elf)
       const now = performance.now() / 1000;
       items = items.filter(item => {
         const s = item.sprite.position;
@@ -458,14 +466,21 @@
 
     return {
       update, reset, activate: (type, zoneId) => activate(type, zoneId),
-      speedFactor() { return ((active.dash || 0) > 0 ? P.dashSpeedMult : 1) * ((active.slow || 0) > 0 ? P.slowSpeedMult : 1); },
-      dashing: () => (active.dash || 0) > 0,
-      slowed: () => (active.slow || 0) > 0,
-      radarOn: () => (active.radar || 0) > 0,
-      magnetOn: () => (active.magnet || 0) > 0,
+      speedFactor() { return 1; },   // no power-up changes the speed any more (the server's distance limit relies on it)
+      dashing: () => false,
+      slowed: () => false,
+      radarOn: () => false,
+      magnetOn: () => false,
+      shielded: () => (active.dash || 0) > 0,     // Holly Shield
+      tiny: () => (active.magnet || 0) > 0,       // Tiny Elf
+      calm: () => (active.slow || 0) > 0,         // Silent Night
+      helpers: () => (active.radar || 0) > 0,     // Elf Helpers
       reviving: () => revive > 0,
       // Used when the rocket hits something it can't smash: spends a life if one is in stock
       tryUseLife() {
+        if ((active.dash || 0) > 0) {   // Holly Shield takes the hit and is used up
+          active.dash = 0; revive = P.reviveSeconds; sfx("lifeUsed"); popup("SHIELD BROKE", "#ffb84d"); return true;
+        }
         if (lives <= 0 && bankLives <= 0) return false;
         const fromBank = lives <= 0;
         if (fromBank) { bankLives--; bankUsed++; } else lives--;

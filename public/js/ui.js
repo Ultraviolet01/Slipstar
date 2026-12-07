@@ -197,11 +197,11 @@
     const items = [
       [canvasImg(I.stardustCanvas(), "pk-ic"), "Gifts", "Each gift = 1 extra life (up to " + P.maxLives + " in stock). Catch it, it's rare!"],
       [canvasImg(I.hornCanvas(), "pk-ic"), "Golden Bell", "Very rare. Worth " + root.SlipTraits.BELL_POINTS + " points."],
-      [canvasImg(bubble("dash"), "pk-ic"), TYPES.dash.name, "x" + P.dashSpeedMult + " speed and smash through anything for " + P.dashSeconds + " s."],
-      [canvasImg(bubble("magnet"), "pk-ic"), TYPES.magnet.name, "Pulls in gifts and Golden Bells for " + P.magnetSeconds + " s."],
-      [canvasImg(bubble("slow"), "pk-ic"), TYPES.slow.name, "Freezes time: slows everything for " + P.slowSeconds + " s."],
-      [canvasImg(bubble("nova"), "pk-ic"), TYPES.nova.name, "Blasts every small obstacle on screen."],
-      [canvasImg(bubble("radar"), "pk-ic"), TYPES.radar.name, "Outlines obstacles for " + P.radarSeconds + " s. Deep Cosmic Zone only."],
+      [canvasImg(bubble("dash"), "pk-ic"), TYPES.dash.name, "A glowing shield takes your next crash for you. It lasts " + P.shieldSeconds + " s or until it breaks."],
+      [canvasImg(bubble("magnet"), "pk-ic"), TYPES.magnet.name, "Your rocket shrinks to " + Math.round(P.tinyScale * 100) + "% for " + P.magnetSeconds + " s, so you squeeze through tight gaps."],
+      [canvasImg(bubble("slow"), "pk-ic"), TYPES.slow.name, "Everything goes quiet: no new rocks appear for " + P.slowSeconds + " s."],
+      [canvasImg(bubble("nova"), "pk-ic"), TYPES.nova.name, "A shower of gifts floats in. Catch them for extra lives."],
+      [canvasImg(bubble("radar"), "pk-ic"), TYPES.radar.name, "Elves zap the rocks in your path, one every second, for " + P.radarSeconds + " s."],
       [canvasImg(bubble("mystery"), "pk-ic"), TYPES.mystery.name, "Santa picks a random power-up for you."],
     ];
     $("howPickups").innerHTML = items.map(([ic, n, d]) => '<div class="pk">' + ic + '<div><div class="pk-n">' + esc(n) + '</div><div class="pk-d">' + esc(d) + "</div></div></div>").join("");

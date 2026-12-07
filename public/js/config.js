@@ -24,8 +24,9 @@
       pickups: {
         firstAt: 10,            // seconds into a run before anything spawns
         powerGapMin: 12, powerGapMax: 18,   // seconds between power-ups
-        dashSeconds: 3, dashSpeedMult: 1.8,
-        magnetSeconds: 10, magnetRadius: 14,
+        dashSeconds: 0, dashSpeedMult: 1,   // no speed-ups: the server's distance limit reads these
+        shieldSeconds: 15,
+        magnetSeconds: 10, tinyScale: 0.6,
         slowSeconds: 6, slowSpeedMult: 0.6,
         radarSeconds: 12,
         stardustPerLife: 1, maxLives: 3, hornStardust: 0,   // 1 gift = 1 extra life; a Golden Bell gives points (200) instead, see traits.js

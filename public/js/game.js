@@ -400,6 +400,14 @@
     const bitGeo = new THREE.TetrahedronGeometry(0.12);
 
 
+    // Power-up state: Tiny Elf scale, Elf Helpers cooldown, and the Holly Shield bubble around the rocket
+    let tinyS = 1, helperCd = 0;
+    // The bubble is a flat sprite (soft green rim, clear middle) that always faces the camera, so it never hides the rocket
+    const shieldTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), gr = x.createRadialGradient(64, 64, 20, 64, 64, 62);
+      gr.addColorStop(0, "rgba(80,255,170,0)"); gr.addColorStop(0.7, "rgba(80,255,170,0.18)"); gr.addColorStop(0.92, "rgba(140,255,200,0.9)"); gr.addColorStop(1, "rgba(80,255,170,0)");
+      x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+    const shieldMesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: shieldTex, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+    shieldMesh.scale.set(4.4, 4.4, 1); shieldMesh.position.set(0, 0.3, 0); shieldMesh.visible = false; player.add(shieldMesh);
     // ---------- Pickups (js/pickups.js), Radar outlines, Dash ram glow ----------
     const radarMat = new THREE.MeshBasicMaterial({ color: 0x4fe0c5, wireframe: true, transparent: true, opacity: 0.6,
       fog: false, depthWrite: false });
@@ -989,7 +997,7 @@
 
         distance += speed * dt;
         sinceSpawn += speed * dt;
-        if (sinceSpawn >= nextSpacing) { sinceSpawn = 0; spawnGroup(spawnZ()); }
+        if (sinceSpawn >= nextSpacing) { sinceSpawn = 0; if (!pickups.calm()) spawnGroup(spawnZ()); }   // Silent Night: no new obstacles
       }
       // The rider sits fixed in the cockpit: it moves with the rocket (it's in the same group) and, being a
       // flat sprite that always faces the camera, is turned to the rocket's exact roll every frame so it
@@ -1003,6 +1011,16 @@
       // Move obstacles, collide, detect near misses, clean up
       if (state !== "dead") {
         const px = player.position.x, py = player.position.y + HIT_OFFSET_Y, pz = player.position.z;
+        // Tiny Elf: the rocket shrinks (and so does its hitbox); Holly Shield: a glowing green bubble; Elf Helpers: zap rocks ahead
+        tinyS += ((playing && pickups.tiny() ? root.SlipConfig.game.pickups.tinyScale : 1) - tinyS) * Math.min(1, dt * 8);
+        player.scale.setScalar(tinyS);
+        shieldMesh.visible = playing && pickups.shielded();
+        if (shieldMesh.visible) { shieldMesh.material.opacity = 0.75 + 0.2 * Math.sin(now / 140); }
+        helperCd -= dt;
+        if (playing && pickups.helpers() && helperCd <= 0) {
+          const t = obstacles.find(q => !q.gone && !q.huge && q.mesh.position.z < pz - 6 && q.mesh.position.z > pz - 70 && Math.abs(q.mesh.position.x - px) < 2.6 && Math.abs(q.mesh.position.y - py) < 2.6);
+          if (t) { smash(t); helperCd = 0.9; shake = Math.max(shake, 0.06); root.SlipAudio && root.SlipAudio.play("smash"); }
+        }
         for (const o of obstacles) {
           const pos = o.mesh.position;
           const prevZ = pos.z;
@@ -1022,7 +1040,7 @@
           // of the rocket to behind it in one step, so use its closest approach, not just where it ended up.
           const zc = prevZ <= pz && pos.z >= pz ? pz : (Math.abs(pz - pos.z) < Math.abs(pz - prevZ) ? pos.z : prevZ);
           const dx = px - pos.x, dy = py - pos.y, dz = pz - zc;
-          const r = HIT_R + o.hitR;
+          const r = HIT_R * tinyS + o.hitR;
           if (dx * dx + dy * dy + dz * dz < r * r) {
             if (pickups.dashing() || pickups.reviving()) { smash(o); shake = Math.max(shake, 0.12); continue; }
             if (pickups.tryUseLife()) {
