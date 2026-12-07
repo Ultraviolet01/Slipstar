@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="logo-512.png">
 <meta property="og:title" content="Slipstar">
-<meta property="og:description" content="Ride the rocket, dodge the rocks, chase the stars.">
+<meta property="og:description" content="A Christmas space-dodge game: ride the rocket, dodge the snowballs, collect the gifts.">
 <meta property="og:image" content="logo-512.png">
 <!-- Start downloading three.js and every game script at once (they still run in order, below) -->
 <link rel="preconnect" href="https://cdnjs.cloudflare.com">
@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css?v=20261206c">
+<link rel="stylesheet" href="css/holiday.css?v=20261207a">
 </head>
 <body>
 <!-- In-game HUD -->
@@ -143,7 +144,8 @@
       <span class="logo-1">SLIP</span>
       <span class="logo-2">STAR</span>
     </div>
-    <div class="tagline">RIDE &middot; DODGE &middot; SURVIVE</div>
+    <div class="tagline">RIDE &middot; DODGE &middot; DELIVER</div>
+    <div class="holiday-tag"><i></i>HOLIDAY EDITION<i></i></div>
     <div id="pilotPick" class="pilot-pick" role="radiogroup" aria-label="Choose your pilot"></div>
     <div id="pilotBlurb" class="pilot-blurb"></div>
     <button id="playBtn" class="play"><span class="play-label">PLAY</span></button>
@@ -200,7 +202,7 @@
           <ul class="how-points">
             <li><b>Dodge</b> asteroids and space debris. One hit ends the run.</li>
             <li><b>Speed keeps rising</b> the further you fly. There is no boost.</li>
-            <li><b>Stardust:</b> every 100 gives an extra life (up to 3). A life saves you from one crash.</li>
+            <li><b>Gifts:</b> every 100 gives an extra life (up to 3). A life saves you from one crash.</li>
             <li><b>Points:</b> every metre flown is <b>1 point</b>, and every <b>near miss</b> (scraping past a rock) is worth <b>+50</b>. The Ranks go by points.</li>
           </ul>
           <div class="how-score" aria-label="How points are worked out">
@@ -208,7 +210,7 @@
             <div class="hsc-row"><span class="hsc-k">1,200 m flown</span><span class="hsc-op">×1</span><b>1,200</b></div>
             <div class="hsc-row"><span class="hsc-k">8 near misses</span><span class="hsc-op">×50</span><b>+400</b></div>
             <div class="hsc-row hsc-total"><span class="hsc-k">Total</span><span></span><b>1,600 pts</b></div>
-            <div class="hsc-note">Stardust, power-ups and quests don't add points. Only distance and near misses do.</div>
+            <div class="hsc-note">Gifts, power-ups and quests don't add points. Only distance and near misses do.</div>
           </div>
         </section>
         <section class="how-page">
@@ -219,7 +221,7 @@
         <section class="how-page">
           <div class="how-kicker">4 · ZONES</div>
           <div id="howZones" class="how-zones"></div>
-          <p class="how-note">Fly through the warp gate into each new zone. After the Milky Way the loop starts again, and every zone lasts longer than the last.</p>
+          <p class="how-note">Fly through the warp gate into each new zone. After Candy Cane Way the loop starts again, and every zone lasts longer than the last.</p>
         </section>
         <section class="how-page">
           <div class="how-kicker">5 · PICK A PILOT</div>
@@ -234,7 +236,7 @@
             <li><b>A streak day</b> needs both: all 3 dailies done <b>and</b> 4 minutes of real flying that day (time in a run counts; menus and paused time don't). Days change at 00:00 UTC.</li>
             <li><b>Keep it going</b> every day. Miss a full day and it starts again from day 1. Your best streak is kept.</li>
             <li><b>Streak lives:</b> every 3 days in a row banks lives: 3 days <b>+1</b>, 6 days <b>+2</b>, 9 days <b>+3</b>, 12 days <b>+4</b>, and so on. They are saved to your account. Miss a day and the count starts again from day 1.</li>
-            <li>Streak lives are used <b>after your Stardust lives</b>. Unused ones stay banked.</li>
+            <li>Streak lives are used <b>after your gift lives</b>. Unused ones stay banked.</li>
           </ul>
         </section>
         <section class="how-page">
@@ -280,7 +282,7 @@
       <form id="wsForm" class="card">
         <canvas id="wsPreview" width="256" height="256"></canvas>
         <label class="ws-l">Name<input id="wsName" maxlength="10" autocomplete="off" spellcheck="false" placeholder="FROSTY"></label>
-        <label class="ws-l">Describe your pilot<textarea id="wsDesc" rows="4" maxlength="200" spellcheck="true" placeholder="A sleepy panda in a round white helmet with a bamboo antenna and a green scarf"></textarea></label>
+        <label class="ws-l">Describe your pilot<textarea id="wsDesc" rows="4" maxlength="200" spellcheck="true" placeholder="A cheerful snowman pilot with a carrot nose, a striped red scarf and round coal goggles"></textarea></label>
         <div class="ws-count"><span>Say how it looks: hat, face, outfit, colours, style.</span><span id="wsCount">0/200</span></div>
         <div class="ws-l">Need an idea? Tap one<div id="wsEx" class="ws-ex"></div></div>
         <button id="wsSend" type="submit">Ask the builder</button>
@@ -395,7 +397,7 @@ function loadAll(list, done) {
   loadScript(list[0], function () { loadAll(list.slice(1), done); }, function () { showError("Could not load " + list[0]); });
 }
 function boot() {
-  loadAll(["js/config.js", "js/traits.js", "js/quests.js", "js/demo.js", "js/audio.js", "js/art.js", "js/looks.js", "js/card.js", "js/scenery.js", "js/pickups.js", "js/game.js", "js/workshop.js", "js/ui.js"], function () {
+  loadAll(["js/config.js", "js/traits.js", "js/quests.js", "js/demo.js", "js/audio.js", "js/art.js", "js/looks.js", "js/card.js", "js/scenery.js", "js/pickups.js", "js/game.js", "js/workshop.js", "js/snow.js", "js/ui.js"], function () {
     try { SlipUI.start(); } catch (e) { showError("Game failed to start: " + e.message); }
   });
 }

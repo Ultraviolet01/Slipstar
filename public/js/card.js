@@ -96,9 +96,9 @@
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
 
-  // Three stat boxes: time, Stardust, near misses
+  // Three stat boxes: time, gifts, near misses
   function stats(g, run, x, y, w, h) {
-    const items = [["DISTANCE", Number(run.meters || 0).toLocaleString() + " m"], ["TIME", fmtTime(run.durationMs)], ["STARDUST", String(run.stardust || 0)], ["NEAR MISSES", String(run.nearMisses || 0)]];
+    const items = [["DISTANCE", Number(run.meters || 0).toLocaleString() + " m"], ["TIME", fmtTime(run.durationMs)], ["GIFTS", String(run.stardust || 0)], ["NEAR MISSES", String(run.nearMisses || 0)]];
     const gap = 10, bw = (w - gap * (items.length - 1)) / items.length;
     items.forEach(([label, value], i) => {
       const bx = x + i * (bw + gap);

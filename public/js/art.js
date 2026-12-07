@@ -276,7 +276,27 @@
   }
 
   // The three views of a pilot: { front, side, back }. The built-in three have their own drawings.
-  function pilotCanvases(idOrSpec) {
+  // Christmas edition: every pilot wears a Santa hat, perched on top of the head, in the same thick-outline style
+  function santaHat(c) {
+    const g = c.getContext("2d"), INK = "#241612";
+    g.save(); g.lineJoin = "round"; g.lineCap = "round"; g.translate(128, 40); g.rotate(-0.16); g.translate(-128, -40);
+    // cone with a drooping tip
+    g.beginPath(); g.moveTo(66, 58); g.quadraticCurveTo(76, 6, 150, 0); g.quadraticCurveTo(206, -2, 214, 52); g.quadraticCurveTo(190, 36, 166, 34);
+    g.quadraticCurveTo(120, 40, 66, 58); g.closePath();
+    g.fillStyle = "#e63946"; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+    g.beginPath(); g.moveTo(86, 40); g.quadraticCurveTo(100, 14, 140, 10); g.lineWidth = 5; g.strokeStyle = "rgba(255,255,255,0.35)"; g.stroke();
+    // fluffy white band
+    const band = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    band(56, 44, 130, 28, 14); g.fillStyle = "#ffffff"; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+    // pom-pom
+    g.beginPath(); g.arc(214, 54, 15, 0, Math.PI * 2); g.fillStyle = "#ffffff"; g.fill(); g.stroke();
+    g.restore();
+    return c;
+  }
+  const withSanta = v => { santaHat(v.front); santaHat(v.side); santaHat(v.back); return v; };
+
+  function pilotCanvases(idOrSpec) { return withSanta(pilotCanvasesPlain(idOrSpec)); }
+  function pilotCanvasesPlain(idOrSpec) {
     const p = typeof idOrSpec === "string" ? PILOTS.find(x => x.id === idOrSpec) || PILOTS[0] : idOrSpec;
     if (p.id === "rookie") return { front: rookieCanvas(), side: rookieThreeQuarterCanvas(), back: rookieBackCanvas() };
     if (p.id === "blaster") return { front: blasterCanvas("front"), side: blasterCanvas("back"), back: blasterCanvas("back") };

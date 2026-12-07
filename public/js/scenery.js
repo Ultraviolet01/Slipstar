@@ -185,20 +185,20 @@
   // fogNear/fogFar also change how far ahead obstacles can be seen.
   const LOOKS = {
     outer: { back: 0xc8c8d8, fog: 0x05061a, fogNear: 90, fogFar: 250, ambient: 0x6070b0, rim: 0x8a5cff, fill: 0x3b7bff,
-      clouds: [0x2f5bff, 0x7a46ff, 0x3aa0ff, 0x9a4dff], cloudGain: 1, streak: [0.75, 0.82, 1], hole: 1, belt: false, galaxy: 0 },
+      clouds: [0xe03a4a, 0x2fb36a, 0xffd36a, 0xc0392b], cloudGain: 1, streak: [0.75, 0.82, 1], hole: 1, belt: false, galaxy: 0 },
     belt: { back: 0xa08a70, fog: 0x0b0907, fogNear: 90, fogFar: 250, ambient: 0x8a7a6a, rim: 0xc89a6a, fill: 0x6a6aa0,
-      clouds: [0x7a6650, 0x5a5466, 0x8a7058], cloudGain: 0.7, streak: [1, 0.9, 0.75], hole: 0.8, belt: true, galaxy: 0 },
+      clouds: [0xbfe6ff, 0xe8f6ff, 0x8ec9ff], cloudGain: 0.7, streak: [1, 0.9, 0.75], hole: 0.8, belt: true, galaxy: 0 },
     drift: { back: 0x8cf0ff, fog: 0x03101c, fogNear: 90, fogFar: 250, ambient: 0x4a9ac0, rim: 0x3ad0ff, fill: 0x2f6bff,
-      clouds: [0x2fd0ff, 0x3a8aff, 0x40e0c0], cloudGain: 2.0, streak: [0.6, 1, 1], hole: 0.9, belt: false, galaxy: 0 },
+      clouds: [0x1fa86a, 0x7de3a8, 0xe03a4a], cloudGain: 2.0, streak: [0.6, 1, 1], hole: 0.9, belt: false, galaxy: 0 },
     deep: { back: 0x5a4a88, fog: 0x08041a, fogNear: 55, fogFar: 175, ambient: 0x6a50a0, rim: 0xb04cff, fill: 0x5a3bff,
-      clouds: [0x7a2fff, 0xb04cff, 0x4a1a9a], cloudGain: 0.9, streak: [0.85, 0.65, 1], hole: 1.7, belt: false, galaxy: 0 },
+      clouds: [0x9a1f2f, 0xd63a4a, 0x2a6a4a], cloudGain: 0.9, streak: [0.85, 0.65, 1], hole: 1.7, belt: false, galaxy: 0 },
     // Breaking out of the deep zone to see the whole Milky Way spiral ahead
     milky: { back: 0xe0d2c0, fog: 0x0a0812, fogNear: 90, fogFar: 250, ambient: 0xa09080, rim: 0xffc878, fill: 0x8a9aff,
       clouds: [0xffd8a0, 0xfff0d0, 0xa0b0ff], cloudGain: 1.3, streak: [1, 0.95, 0.8], hole: 0.45, belt: false, galaxy: 1 },
   };
 
   // Accent colour of each zone, used for its warp gate and the flash when entering it
-  const ACCENTS = { outer: 0x7a8cff, belt: 0xd8a46a, drift: 0x3ad0ff, deep: 0xb04cff, milky: 0xffd27a };
+  const ACCENTS = { outer: 0xff5a6a, belt: 0xbfe6ff, drift: 0x5ef0a0, deep: 0xff3a50, milky: 0xffd27a };
 
   // Swirling glow for the inside of a warp gate (white, tinted per zone)
   function gateCanvas() {
@@ -330,7 +330,7 @@
     const BELT = 150;
     const beltGeo = new THREE.IcosahedronGeometry(1, 0);
     const beltRocks = new THREE.InstancedMesh(beltGeo,
-      new THREE.MeshStandardMaterial({ color: 0x6e6660, roughness: 1, flatShading: true }), BELT);
+      new THREE.MeshStandardMaterial({ color: 0xaebdcc, roughness: 1, flatShading: true }), BELT);
     const belt = [];
     const PARKED = -10000;
     for (let i = 0; i < BELT; i++) belt.push({ x: 0, y: PARKED, z: rand(-420, 10), s: 1, rx: rand(0, 6), ry: rand(0, 6), spin: rand(-1, 1) });

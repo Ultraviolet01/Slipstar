@@ -1,0 +1,35 @@
+/* Christmas edition: colours, lights and snow. Only the look changes, the game plays the same. */
+:root { --accent: #ffc94d; --accent2: #3ddc84; --xred: #e63946; --xgreen: #1f9d62; }
+body { --danger: #ff5a6a; }
+
+/* PLAY: a big red button with a gold edge */
+.play { color: #fff; background: linear-gradient(180deg, #ff4d5e, #d62839); box-shadow: 0 7px 0 #8f1424, 0 12px 30px rgba(230,57,70,0.45); text-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.play:active { box-shadow: 0 2px 0 #8f1424, 0 6px 16px rgba(230,57,70,0.4); }
+button { border-color: var(--accent); }
+button.ghost { border-color: var(--line); }
+
+/* Title: red and gold, with a green stripe */
+.logo-1 { color: #fff7e6; text-shadow: 0 4px 0 #c0283a, 0 8px 0 #7a1422, 0 16px 28px rgba(0,0,0,0.6); }
+.logo-2 { color: #ffd45a; text-shadow: 0 4px 0 #b3202f, 0 8px 0 #6a101c, 0 16px 28px rgba(0,0,0,0.6); }
+.logo-2::before { background: repeating-linear-gradient(180deg, var(--xgreen) 0 5px, var(--xred) 5px 10px, transparent 10px 16px); }
+.holiday-tag { display: inline-flex; align-items: center; gap: 10px; margin: -14px 0 22px; font: 700 12px 'Chakra Petch', sans-serif; letter-spacing: 5px; color: #ffd45a; }
+.holiday-tag i { display: block; width: 28px; height: 4px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--xred) 0 6px, var(--xgreen) 6px 12px); }
+
+/* A string of lights along the top of the home screen */
+#menuPanel::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 18px; z-index: 6; pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 9px, #ff4d5e 0 5px, transparent 6px) 0 0 / 96px 18px,
+    radial-gradient(circle at 36px 11px, #ffd45a 0 5px, transparent 6px) 0 0 / 96px 18px,
+    radial-gradient(circle at 60px 9px, #3ddc84 0 5px, transparent 6px) 0 0 / 96px 18px,
+    radial-gradient(circle at 84px 11px, #5ab8ff 0 5px, transparent 6px) 0 0 / 96px 18px;
+  filter: drop-shadow(0 0 5px rgba(255,255,255,0.55)); animation: xlights 1.6s ease-in-out infinite alternate; }
+@keyframes xlights { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* Panels get a green and red edge */
+.panel .wrap, .panel > .card, #wsHangar, .card { border-color: rgba(61,220,132,0.28); }
+.pilot-card.on { box-shadow: 0 0 0 2px var(--pc), 0 10px 28px rgba(0,0,0,0.45); }
+.icon-btn svg { stroke: #ffd45a; }
+
+/* Snow */
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+@media (prefers-reduced-motion: reduce) { #snow { display: none; } #menuPanel::before { animation: none; } }

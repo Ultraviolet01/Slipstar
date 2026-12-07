@@ -390,10 +390,10 @@
       return g;
     }
     const rockGeos = [makeRockGeo(), makeRockGeo(), makeRockGeo(), makeRockGeo()];
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x7f7b8c, roughness: 0.95, flatShading: true });
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0xb8c6d8, roughness: 0.95, flatShading: true });
     const debris = {
       plate: { geo: new THREE.BoxGeometry(1.6, 1.6, 0.2), mat: new THREE.MeshStandardMaterial({ color: 0x7d8a99, metalness: 0.6, roughness: 0.4 }), r: 0.9 },
-      tube: { geo: new THREE.CylinderGeometry(0.35, 0.35, 2.4, 12), mat: new THREE.MeshStandardMaterial({ color: 0xb07040, metalness: 0.4, roughness: 0.5 }), r: 1.0 },
+      tube: { geo: new THREE.CylinderGeometry(0.35, 0.35, 2.4, 12), mat: new THREE.MeshStandardMaterial({ color: 0xe0434f, metalness: 0.3, roughness: 0.5 }), r: 1.0 },
       shard: { geo: new THREE.TetrahedronGeometry(0.9), mat: new THREE.MeshStandardMaterial({ color: 0x9fb3c8, metalness: 0.3, roughness: 0.5, flatShading: true }), r: 0.7 },
     };
     const debrisKinds = Object.keys(debris);

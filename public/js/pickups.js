@@ -111,30 +111,33 @@
     return c;
   }
 
-  // Stardust: a chunky golden star (four long points, four short) with a white-hot centre and a wide
-  // halo. Drawn with additive blending in the game, so it glows against dark space and reads from afar.
+  // Christmas edition: the collectible (still called "Stardust" inside the code) is a wrapped gift: a bright red box with a
+  // gold ribbon and bow, on a warm halo. Drawn with additive blending in the game, so it uses bright colours and glows from afar.
   function stardustCanvas() {
     const S = 128, c = document.createElement("canvas");
     c.width = c.height = S;
     const g = c.getContext("2d"), m = S / 2;
     const halo = g.createRadialGradient(m, m, 0, m, m, m);
-    halo.addColorStop(0, "rgba(255,246,214,1)"); halo.addColorStop(0.18, "rgba(255,214,110,0.85)");
-    halo.addColorStop(0.45, "rgba(255,180,60,0.32)"); halo.addColorStop(1, "rgba(255,160,40,0)");
+    halo.addColorStop(0, "rgba(255,236,190,0.9)"); halo.addColorStop(0.3, "rgba(255,120,110,0.45)");
+    halo.addColorStop(0.6, "rgba(255,170,80,0.18)"); halo.addColorStop(1, "rgba(255,160,40,0)");
     g.fillStyle = halo; g.fillRect(0, 0, S, S);
-    const star = (outer, inner, points, rot) => {
-      g.beginPath();
-      for (let i = 0; i < points * 2; i++) {
-        const r = i % 2 ? inner : outer, a = rot + (i * Math.PI) / points;
-        g.lineTo(m + Math.cos(a) * r, m + Math.sin(a) * r);
-      }
-      g.closePath();
-    };
-    const body = g.createRadialGradient(m, m, 0, m, m, 50);
-    body.addColorStop(0, "#ffffff"); body.addColorStop(0.35, "#fff1b0"); body.addColorStop(1, "#ffc23a");
-    g.fillStyle = body;
-    star(30, 10, 4, Math.PI / 4); g.fill();          // short diagonal points
-    star(52, 12, 4, -Math.PI / 2); g.fill();         // long main points
-    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(m, m, 9, 0, Math.PI * 2); g.fill();
+    g.lineJoin = "round"; g.lineCap = "round";
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    // box
+    rr(30, 56, 68, 52, 7); g.fillStyle = "#ff3b4e"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#fff0d0"; g.stroke();
+    // lid
+    rr(24, 44, 80, 20, 6); g.fillStyle = "#ff6b78"; g.fill(); g.stroke();
+    // ribbon
+    g.fillStyle = "#ffd84a"; g.fillRect(m - 7, 44, 14, 64);
+    g.fillStyle = "#ffe98a"; g.fillRect(m - 7, 44, 5, 64);
+    // bow
+    g.fillStyle = "#ffd84a"; g.strokeStyle = "#fff0d0"; g.lineWidth = 4;
+    g.beginPath(); g.ellipse(m - 15, 38, 15, 10, -0.5, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(m + 15, 38, 15, 10, 0.5, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(m, 42, 6, 0, Math.PI * 2); g.fill();
+    // shine
+    g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(38, 72); g.lineTo(38, 94); g.stroke();
     return c;
   }
 

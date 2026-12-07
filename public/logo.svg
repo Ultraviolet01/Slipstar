@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Slipstar">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1f4a"/><stop offset="1" stop-color="#070a18"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1030"/><stop offset="1" stop-color="#070a18"/></linearGradient>
     <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24d"/><stop offset="1" stop-color="#ff8c1a"/></linearGradient>
     <linearGradient id="tr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fd0c9" stop-opacity="0"/><stop offset="1" stop-color="#3fd0c9"/></linearGradient>
   </defs>
@@ -14,4 +14,6 @@
   <path d="M142.5,58.7 L166.6,98.6 L213.1,96.2 L182.5,131.4 L199.2,174.9 L156.3,156.7 L120.1,186.0 L124.1,139.6 L85.0,114.2 L130.5,103.7 Z" fill="#151515" stroke="#151515" stroke-width="22" stroke-linejoin="round" transform="translate(4 6)" opacity=".45"/>
   <path d="M142.5,58.7 L166.6,98.6 L213.1,96.2 L182.5,131.4 L199.2,174.9 L156.3,156.7 L120.1,186.0 L124.1,139.6 L85.0,114.2 L130.5,103.7 Z" fill="url(#st)" stroke="#151515" stroke-width="14" stroke-linejoin="round" paint-order="stroke"/>
   <path d="M134 98 Q144 88 156 88" stroke="#fff6cf" stroke-width="9" stroke-linecap="round" fill="none" opacity=".85"/>
+  <g transform="translate(184 40) rotate(18)"><circle r="19" fill="#ff3b4e" stroke="#151515" stroke-width="6"/><path d="M-19 -6 Q0 -22 19 -6" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g>
+  <circle cx="198" cy="22" r="7" fill="#fff" stroke="#151515" stroke-width="3"/>
 </svg>

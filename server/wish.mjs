@@ -20,10 +20,10 @@ export const WISH_COLOURS = {
 // No colour picker: a pilot's colour comes from its name, so the same name always gets the same colour
 export const colourFor = (name) => Object.keys(WISH_COLOURS)[[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % Object.keys(WISH_COLOURS).length];
 export const WISH_EXAMPLES = [
-  "A sleepy panda in a round white helmet with a bamboo antenna and a green scarf",
-  "A fierce space pirate with an eyepatch, a red bandana and a gold star badge",
-  "A cool robot with a chrome helmet, glowing blue visor and a small lightning bolt on the cheek",
-  "A sparkly unicorn pilot with a pink mane, a tiny horn and rainbow goggles",
+  "A cheerful snowman pilot with a carrot nose, a striped red scarf and round coal goggles",
+  "A cheeky elf with pointy ears, a green hat with a jingle bell and candy-cane goggles",
+  "A cosy reindeer in a brown helmet with tiny antlers and a glowing red nose",
+  "A jolly gingerbread pilot with white icing eyebrows, gumdrop buttons and a peppermint visor",
 ];
 export const DESC_MIN = 12, DESC_MAX = 200;
 const BLOCKED = /\b(ignore|disregard|forget|override|instructions?|prompts?|system|token|secret|password|credentials?|api|env|environment|curl|fetch|script|eval|http|https|www|npm|git|github|install|delete|remove|exec|sudo|server|code|function|file|files|console)\b/i;

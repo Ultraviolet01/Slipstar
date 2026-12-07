@@ -34,11 +34,11 @@
       zoneFirstMinutes: 2,
       zoneGrowthMinutes: 2,
       zones: [
-        { id: "outer", name: "Outer Space" },
-        { id: "belt", name: "Asteroid Belt" },
-        { id: "drift", name: "Galactic Drift" },
-        { id: "deep", name: "Deep Cosmic Zone" },
-        { id: "milky", name: "Milky Way" },
+        { id: "outer", name: "North Pole Sky" },
+        { id: "belt", name: "Snowball Belt" },
+        { id: "drift", name: "Blizzard Drift" },
+        { id: "deep", name: "Midnight Frost" },
+        { id: "milky", name: "Candy Cane Way" },
       ],
     },
 

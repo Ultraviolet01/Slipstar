@@ -195,10 +195,10 @@
     const bubble = type => { const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
       g.drawImage(I.bubbleCanvas(false, TYPES[type].color), 0, 0, 128, 128); g.drawImage(I.iconCanvas(type, false), 12, 12, 104, 104); g.drawImage(I.bubbleCanvas(true), 0, 0, 128, 128); return c; };
     const items = [
-      [canvasImg(I.stardustCanvas(), "pk-ic"), "Stardust", "Every " + P.stardustPerLife + " = an extra life (max " + P.maxLives + ")."],
-      [canvasImg(I.hornCanvas(), "pk-ic"), "Golden Horn", "Rare. Worth " + P.hornStardust + " Stardust."],
+      [canvasImg(I.stardustCanvas(), "pk-ic"), "Gifts", "Every " + P.stardustPerLife + " = an extra life (max " + P.maxLives + ")."],
+      [canvasImg(I.hornCanvas(), "pk-ic"), "Golden Horn", "Rare. Worth " + P.hornStardust + " gifts."],
       [canvasImg(bubble("dash"), "pk-ic"), TYPES.dash.name, "x" + P.dashSpeedMult + " speed and smash through anything for " + P.dashSeconds + " s."],
-      [canvasImg(bubble("magnet"), "pk-ic"), TYPES.magnet.name, "Pulls in Stardust and Horns for " + P.magnetSeconds + " s."],
+      [canvasImg(bubble("magnet"), "pk-ic"), TYPES.magnet.name, "Pulls in gifts and Horns for " + P.magnetSeconds + " s."],
       [canvasImg(bubble("slow"), "pk-ic"), TYPES.slow.name, "Slows everything down for " + P.slowSeconds + " s."],
       [canvasImg(bubble("nova"), "pk-ic"), TYPES.nova.name, "Clears every small obstacle on screen."],
       [canvasImg(bubble("radar"), "pk-ic"), TYPES.radar.name, "Outlines obstacles for " + P.radarSeconds + " s. Deep Cosmic Zone only."],
@@ -420,7 +420,7 @@
     const p = pilotInfo(S.pilot);
     setMsg("READY, " + p.name, [
       "Best score on this device: " + readNum(BEST_KEY).toLocaleString() + " pts",
-      S.bankLives ? ["Streak lives: " + S.bankLives + " banked. Used after your Stardust lives run out", "good"] : "",
+      S.bankLives ? ["Streak lives: " + S.bankLives + " banked. Used after your gift lives run out", "good"] : "",
       S.runStatus.text ? [S.runStatus.text, S.runStatus.kind] : "",
       controlsText(),
       portraitTip(),
@@ -554,7 +554,7 @@
     const tiles = [
       ["DISTANCE", result.meters.toLocaleString() + " m"],
       ["TIME", Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0")],
-      ["STARDUST", (result.stardust || 0).toLocaleString()],
+      ["GIFTS", (result.stardust || 0).toLocaleString()],
       ["NEAR MISSES", (result.nearMisses || 0).toLocaleString()],
     ];
     $("goStats").style.setProperty("--n", tiles.length);
@@ -1132,7 +1132,7 @@
         '<div class="qr' + (r.playMsToday >= r.streakPlayMs ? " ok" : "") + '"><span>Flown today</span><b>' + fmtClock(Math.min(r.playMsToday, r.streakPlayMs)) + " / " + fmtClock(r.streakPlayMs) + "</b>" +
           '<i style="width:' + Math.min(100, Math.round((r.playMsToday / r.streakPlayMs) * 100)) + '%"></i></div></div>' +
       streakRoad(r) +
-      '<div class="qs-lives" title="Every 3 days in a row banks streak lives: 3 days +1, 6 days +2, 9 days +3, and so on. They are saved to your account and used after your Stardust lives.">' +
+      '<div class="qs-lives" title="Every 3 days in a row banks streak lives: 3 days +1, 6 days +2, 9 days +3, and so on. They are saved to your account and used after your gift lives.">' +
         '<div class="ql-h">STREAK LIVES</div>' + (r.bankLives ? hearts(r.bankLives) : '<span class="ql-none">None banked yet</span>') +
         '<div class="ql-next">Next: ' + G(HEART) + "<b>+" + r.nextLives.lives + "</b> at day " + r.nextLives.at + "</div></div>" +
       (r.nextStreakBadge ? '<div class="qs-d qs-badge-next">Streak badge: next tier at ' + r.nextStreakBadge + " days in a row.</div>" : "") +
