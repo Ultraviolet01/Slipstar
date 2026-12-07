@@ -517,7 +517,7 @@
     let setup = { bestToBeat: 0 };
 
     const meters = () => Math.floor(distance / G.unitsPerMeter);
-    const score = () => root.SlipTraits.computeScore(meters(), nearMisses);   // points: 1 per metre + 50 per near miss
+    const score = () => root.SlipTraits.computeScore(meters(), nearMisses, pickups.stats().horns);   // points: 1 per metre + 50 per near miss + 200 per Golden Bell
     const baseSpeed = () => root.SlipTraits.speedAt(meters());
     // Past the early ramp the world keeps speeding up. To stay fair: obstacles spawn further ahead
     // (about 2.4 s of warning), groups never get closer in time than at rampSpeed, and steering scales up.

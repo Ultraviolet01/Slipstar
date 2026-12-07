@@ -4,7 +4,7 @@
  * - Nothing spawns before pickups.firstAt seconds; pickups can appear anywhere, risky spots included.
  * - The same power-up type is never on screen twice at once.
  * - Picking up a power-up that is already running adds its base time on top.
- * - Every stardustPerLife Stardust gives an extra life (max maxLives). A crash with a life in stock
+ * - Christmas rule: every gift (stardustPerLife = 1) gives an extra life (max maxLives). A crash with a life in stock
  *   uses it: the run continues with reviveSeconds of protection.
  * - Radar only appears in the Deep Cosmic Zone.
  * Tuning lives in js/config.js (game.pickups).
@@ -261,7 +261,7 @@
     }
 
     function spawnDustPattern() {
-      const n = Math.floor(rand(5, 11));
+      const n = 1;   // one gift at a time: each one is a life
       const x0 = rand(-api.boundX + 0.5, api.boundX - 0.5), y0 = rand(-api.boundY + 0.5, api.boundY - 0.5);
       const shape = Math.floor(Math.random() * 3);   // 0 line, 1 wave, 2 diagonal
       const dx = rand(-0.5, 0.5), dy = rand(-0.4, 0.4);
@@ -312,7 +312,7 @@
 
     function collect(item, zoneId) {
       if (item.kind === "stardust") { sfx("stardust"); addStardust(1); api.sparkle(item.sprite.position, 0xffd27a); }
-      else if (item.kind === "horn") { runHorns++; sfx("horn"); addStardust(P.hornStardust); popup("GOLDEN BELL +" + P.hornStardust, "#ffd45a"); api.sparkle(item.sprite.position, 0xffd45a); }
+      else if (item.kind === "horn") { runHorns++; sfx("horn"); popup("GOLDEN BELL +" + root.SlipTraits.BELL_POINTS + " PTS", "#ffd45a"); api.sparkle(item.sprite.position, 0xffd45a); }
       else {
         runPowerups++;
         sfx("bubble");
@@ -351,8 +351,8 @@
       const key = runDust + "|" + meter + "|" + lives + "|" + bankLives;
       if (key !== lastHud) {
         lastHud = key;
-        hud.dust.textContent = (lives >= P.maxLives ? "MAX" : meter + "/" + P.stardustPerLife);
-        hud.bar.style.width = (Math.min(1, meter / P.stardustPerLife) * 100) + "%";
+        hud.dust.textContent = lives >= P.maxLives ? "MAX" : String(runDust);
+        hud.bar.style.width = (Math.min(1, lives / P.maxLives) * 100) + "%";
         hud.lives.innerHTML = lives + (bankLives > 0 ? ' <span class="bank" title="Streak lives">+' + bankLives + "</span>" : "");
       }
       // Active power-up icons with countdown rings
@@ -412,7 +412,7 @@
       if (playing) {
         Object.keys(active).forEach(k => { if (active[k] > 0) active[k] = Math.max(0, active[k] - dt); });
         if (revive > 0) revive = Math.max(0, revive - dt);
-        if (t >= nextDust) { spawnDustPattern(); nextDust = t + rand(2.5, 4.5); }
+        if (t >= nextDust) { spawnDustPattern(); nextDust = t + rand(9, 15); }
         if (t >= nextPower) { spawnPower(zoneId); nextPower = t + rand(P.powerGapMin, P.powerGapMax); }
         if (t >= nextHorn) { addItem("horn", null, rand(-api.boundX + 0.5, api.boundX - 0.5), rand(-api.boundY + 0.5, api.boundY - 0.5) + api.hitOffsetY, api.spawnZ()); nextHorn = t + rand(80, 140); }
       }

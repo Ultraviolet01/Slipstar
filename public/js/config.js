@@ -28,7 +28,7 @@
         magnetSeconds: 10, magnetRadius: 14,
         slowSeconds: 6, slowSpeedMult: 0.6,
         radarSeconds: 12,
-        stardustPerLife: 100, maxLives: 3, hornStardust: 50,
+        stardustPerLife: 1, maxLives: 3, hornStardust: 0,   // 1 gift = 1 extra life; a Golden Bell gives points (200) instead, see traits.js
         reviveSeconds: 2,
       },
       zoneFirstMinutes: 2,

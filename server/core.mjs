@@ -149,8 +149,8 @@ export function createApp({ store, secret, now = Date.now, env = process.env, ag
     const secs = Math.floor(durationMs / 1000);
     const run = { meters, durationMs, stardust: num(b.stardust, 25 * secs + 25), powerups: num(b.powerups, secs + 2), horns: num(b.horns, secs / 5 + 1),
       nearMisses: num(b.nearMisses, Traits.maxNearMisses(meters)), livesUsed: num(b.livesUsed, 99) };
-    // Points: 1 per metre + 50 per near miss (the game's own rule, from traits.js)
-    const points = Traits.computeScore(meters, run.nearMisses);
+    // Points: 1 per metre + 50 per near miss + 200 per Golden Bell (the game's own rule, from traits.js)
+    const points = Traits.computeScore(meters, run.nearMisses, Math.min(run.horns, Traits.maxBells(secs)));
     let earned = null;
     const qrec = await mutate(store, questKey(id), (v) => {
       const spent = Math.min(v.lives || 0, num(b.bankLivesUsed, 99));

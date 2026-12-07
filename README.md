@@ -6,7 +6,7 @@ keep your daily streak and climb the online Ranks. Anyone can press PLAY; sign i
 No wallet, no blockchain. Live: https://slip-star.netlify.app
 
 ## How the game scores
-- **1 metre = 1 point.** A **near miss** is worth **+50**. Ranks are by points.
+- **1 metre = 1 point.** A **near miss** is worth **+50**, a rare **Golden Bell** **+200**. Ranks are by points.
 - The game over card and the share card show distance and points.
 - **Streaks:** a streak day counts after 4 minutes of real gameplay. Every 3 days in a row banks 1 streak life
   (n/3 lives, saved on your account); a broken streak starts again from day 1.
@@ -58,7 +58,7 @@ scores, streaks, badges, and each player's pilots.
 1. You press PLAY. The game asks the server for a ticket (if you're signed in).
 2. You fly. Distance and near misses are counted in your browser.
 3. When you crash, the game sends the result and the ticket.
-4. The server checks it, adds up the points (1 per metre, +50 per near miss), updates the Ranks, your best, your quests
+4. The server checks it, adds up the points (1 per metre, +50 per near miss, +200 per Golden Bell), updates the Ranks, your best, your quests
    and your streak, and sends back your rank.
 5. The game over card shows your distance, points and rank.
 

@@ -6,9 +6,13 @@
   if (typeof module === "object" && module.exports) module.exports = factory(require("./config.js"));
   else root.SlipTraits = factory(root.SlipConfig);
 })(typeof self !== "undefined" ? self : this, function (config) {
-  // Points: 1 point per metre flown, plus 50 for every near miss. The server uses this same function to rank runs.
+  // Points: 1 per metre flown, 50 per near miss, 200 per Golden Bell. The server uses this same function to rank runs.
   const NEAR_MISS_POINTS = 50;
-  const computeScore = (meters, nearMisses) => Math.max(0, Math.floor(meters)) + NEAR_MISS_POINTS * Math.max(0, Math.floor(nearMisses || 0));
+  // A Golden Bell is worth 200 points. They are rare (the first after 30-60 s, then one every 80-140 s), so a run of `seconds`
+  // can really collect at most maxBells(seconds); the server clamps the claim to that.
+  const BELL_POINTS = 200;
+  const maxBells = seconds => Math.floor(Math.max(0, seconds) / 80) + 1;
+  const computeScore = (meters, nearMisses, bells) => Math.max(0, Math.floor(meters)) + NEAR_MISS_POINTS * Math.max(0, Math.floor(nearMisses || 0)) + BELL_POINTS * Math.max(0, Math.floor(bells || 0));
   // Most near misses a run of this length can really have: each obstacle can give one, and they come at least a few metres apart
   const maxNearMisses = meters => Math.floor(Math.max(0, meters) / 5) + 3;
 
@@ -74,5 +78,5 @@
       number: k + 1, intoZone: m - start, startMeters: start, endMeters: zoneStartMeters(k + 1, cfg) };
   }
 
-  return { NEAR_MISS_POINTS, computeScore, maxNearMisses, speedAt, maxPossibleMeters, metersAtSeconds, zoneAt, zoneMinutes, zoneStartSeconds, zoneStartMeters };
+  return { NEAR_MISS_POINTS, BELL_POINTS, maxBells, computeScore, maxNearMisses, speedAt, maxPossibleMeters, metersAtSeconds, zoneAt, zoneMinutes, zoneStartSeconds, zoneStartMeters };
 });

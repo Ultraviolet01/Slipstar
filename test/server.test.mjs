@@ -118,6 +118,20 @@ test("points: 1 per metre + 50 per near miss, near misses are capped by distance
   assert.deepEqual(board.map((e) => [e.username, e.points]), [["FarFlyer", 1250], ["NearMiss", 800]].sort((x, y) => y[1] - x[1]));
 });
 
+test("Golden Bell: +200 points each, the claim is capped by the run time", async () => {
+  const { call, join, advance } = setup();
+  const a = await join("acct-bell", "BellRinger");
+  const run = async (body, ms) => {
+    const { body: s } = await call("POST", "/api/run/start", { pilot: "rookie" }, a.token);
+    advance(ms + 100);
+    return (await call("POST", "/api/run/finish", { runId: s.runId, durationMs: ms, ...body }, a.token)).body;
+  };
+  const r1 = await run({ meters: 300, nearMisses: 0, horns: 1 }, 60000);
+  assert.equal(r1.points, 300 + 200);
+  const r2 = await run({ meters: 300, nearMisses: 0, horns: 50 }, 60000);   // a 60 s run can hold at most 1 bell
+  assert.equal(r2.points, 300 + 200);
+});
+
 test("workshop: a wish launches an Agent Runner task, status is followed, preview link appears", async () => {
   const { call, join, calls, state, advance, settle } = setup();
   const me = await join("acct-Maker", "Maker");
