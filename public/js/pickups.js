@@ -1,5 +1,5 @@
 /*
- * Pickups: collectibles (Stardust, Golden Horn) and power-ups (Dash, Magnet, Slow-Mo, Nova, Radar, Mystery Box).
+ * Pickups: collectibles (Gifts, Golden Bell) and power-ups (Dash, Magnet, Slow-Mo, Nova, Radar, Mystery Box).
  *
  * - Nothing spawns before pickups.firstAt seconds; pickups can appear anywhere, risky spots included.
  * - The same power-up type is never on screen twice at once.
@@ -14,12 +14,12 @@
   const rand = (a, b) => a + Math.random() * (b - a);
 
   const TYPES = {
-    dash: { name: "DASH", color: "#ffb84d", seconds: P.dashSeconds },
-    magnet: { name: "MAGNET", color: "#4fd1ff", seconds: P.magnetSeconds },
-    slow: { name: "SLOW-MO", color: "#b48cff", seconds: P.slowSeconds },
-    nova: { name: "NOVA", color: "#ffffff", seconds: 0 },
-    radar: { name: "RADAR", color: "#4fe0c5", seconds: P.radarSeconds, zones: ["deep"] },
-    mystery: { name: "MYSTERY BOX", color: "#ffd84d", seconds: 0 },
+    dash: { name: "SLEIGH DASH", color: "#ffb84d", seconds: P.dashSeconds },
+    magnet: { name: "CANDY CANE", color: "#4fd1ff", seconds: P.magnetSeconds },
+    slow: { name: "FROST", color: "#b48cff", seconds: P.slowSeconds },
+    nova: { name: "STAR BLAST", color: "#ffffff", seconds: 0 },
+    radar: { name: "ELF RADAR", color: "#4fe0c5", seconds: P.radarSeconds, zones: ["deep"] },
+    mystery: { name: "SANTA'S SURPRISE", color: "#ffd84d", seconds: 0 },
   };
   const WEIGHTS = { dash: 1, magnet: 1, slow: 1, nova: 0.6, radar: 1.2, mystery: 0.8 };
 
@@ -58,26 +58,27 @@
     // Thick line: dark outline first, then the line
     const line = (path, w) => { if (!disk) { path(); g.lineWidth = w + 12; g.strokeStyle = INK; g.stroke(); } path(); g.lineWidth = w; g.strokeStyle = FILL; g.stroke(); };
     const poly = pts => () => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
-    if (type === "dash") {   // lightning bolt
-      solid(poly([[78, 12], [32, 72], [60, 72], [46, 116], [98, 50], [70, 50], [88, 12]]));
-    } else if (type === "magnet") {   // horseshoe magnet with silver tips
-      line(() => { g.beginPath(); g.moveTo(36, 26); g.lineTo(36, 64); g.arc(64, 64, 28, Math.PI, 0, true); g.lineTo(92, 26); }, 22);
-      const tip = x => () => { g.beginPath(); g.rect(x - 13, 16, 26, 20); };
-      [36, 92].forEach(x => { if (!disk) { tip(x)(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke(); } g.fillStyle = disk ? "#ffffff" : "#c9d6e6"; tip(x)(); g.fill(); });
-    } else if (type === "slow") {   // hourglass with sand
-      line(() => { g.beginPath(); g.moveTo(30, 18); g.lineTo(98, 18); g.moveTo(30, 110); g.lineTo(98, 110); }, 10);
-      solid(() => { g.beginPath(); g.moveTo(38, 22); g.lineTo(90, 22); g.lineTo(68, 64); g.lineTo(90, 106); g.lineTo(38, 106); g.lineTo(60, 64); g.closePath(); });
-      g.fillStyle = disk ? "#ffffff" : col;
-      g.beginPath(); g.moveTo(44, 102); g.lineTo(84, 102); g.lineTo(64, 80); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(52, 32); g.lineTo(76, 32); g.lineTo(64, 50); g.closePath(); g.fill();
-    } else if (type === "nova") {   // starburst
-      solid(() => { g.beginPath(); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 20 : 52; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.closePath(); });
-      g.fillStyle = disk ? "#ffffff" : col; g.beginPath(); g.arc(64, 64, 11, 0, Math.PI * 2); g.fill();
-    } else if (type === "radar") {   // radar screen with a sweep
-      line(() => { g.beginPath(); g.arc(64, 64, 44, 0, Math.PI * 2); }, 10);
-      line(() => { g.beginPath(); g.arc(64, 64, 22, 0, Math.PI * 2); }, 7);
-      solid(() => { g.beginPath(); g.moveTo(64, 64); g.arc(64, 64, 42, -Math.PI / 2, -Math.PI / 8); g.closePath(); });
-      g.fillStyle = disk ? "#ffffff" : col; g.beginPath(); g.arc(88, 84, 6, 0, Math.PI * 2); g.fill();
+    if (type === "dash") {   // Santa's sleigh: curved runner, red body, gift on the back
+      line(() => { g.beginPath(); g.moveTo(14, 96); g.lineTo(98, 96); g.quadraticCurveTo(122, 96, 118, 70); }, 9);
+      solid(() => { g.beginPath(); g.moveTo(24, 50); g.lineTo(104, 50); g.quadraticCurveTo(100, 84, 84, 88); g.lineTo(36, 88); g.quadraticCurveTo(26, 78, 24, 50); g.closePath(); });
+      line(() => { g.beginPath(); g.moveTo(40, 96); g.lineTo(40, 88); g.moveTo(80, 96); g.lineTo(80, 88); }, 8);
+      g.fillStyle = disk ? "#ffffff" : "#ff3b4e"; g.beginPath(); g.rect(34, 24, 28, 26); g.fill();
+      g.fillStyle = disk ? col : "#ffd84a"; g.fillRect(46, 24, 5, 26);
+    } else if (type === "magnet") {   // candy cane
+      const cane = () => { g.beginPath(); g.moveTo(44, 114); g.lineTo(44, 50); g.arc(66, 50, 22, Math.PI, 0); };
+      line(cane, 24);
+      g.save(); cane(); g.lineWidth = 24; g.setLineDash([12, 12]); g.lineCap = "butt"; g.strokeStyle = disk ? "#0b1020" : "#ff3b4e"; g.stroke(); g.restore();
+    } else if (type === "slow") {   // snowflake
+      const arms = () => { g.beginPath(); for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; g.moveTo(64 - Math.cos(a) * 46, 64 - Math.sin(a) * 46); g.lineTo(64 + Math.cos(a) * 46, 64 + Math.sin(a) * 46); } };
+      line(arms, 10);
+      const twigs = () => { g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, bx = 64 + Math.cos(a) * 30, by = 64 + Math.sin(a) * 30; [-0.7, 0.7].forEach(d => { g.moveTo(bx, by); g.lineTo(bx + Math.cos(a + d) * 14, by + Math.sin(a + d) * 14); }); } };
+      line(twigs, 7);
+    } else if (type === "nova") {   // five-point tree star
+      solid(() => { g.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 - Math.PI / 2, r = k % 2 ? 24 : 54; g.lineTo(64 + Math.cos(a) * r, 66 + Math.sin(a) * r); } g.closePath(); });
+    } else if (type === "radar") {   // Christmas tree with a star
+      solid(() => { g.beginPath(); g.moveTo(64, 14); g.lineTo(96, 58); g.lineTo(80, 58); g.lineTo(104, 94); g.lineTo(24, 94); g.lineTo(48, 58); g.lineTo(32, 58); g.closePath(); });
+      g.fillStyle = disk ? "#ffffff" : "#7a4a1d"; g.fillRect(56, 94, 16, 18);
+      g.fillStyle = disk ? "#0b1020" : col; [[56, 78], [76, 70], [66, 48], [90, 86]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); });
     } else if (type === "mystery") {   // bold question mark
       g.font = "900 104px 'Arial Black', Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
       if (!disk) { g.lineWidth = 14; g.strokeStyle = INK; g.strokeText("?", 64, 70); }
@@ -141,7 +142,7 @@
     return c;
   }
 
-  // Golden Horn: the rare prize. A chunky ridged horn with a thick outline and a shine.
+  // Golden Bell: the rare prize (called "horn" inside the code). A gold jingle bell with a red bow and a shine.
   function hornCanvas() {
     const S = 128, c = document.createElement("canvas");
     c.width = c.height = S;
@@ -150,19 +151,21 @@
     glow.addColorStop(0, "rgba(255,215,90,0.75)"); glow.addColorStop(1, "rgba(255,190,60,0)");
     g.fillStyle = glow; g.fillRect(0, 0, S, S);
     g.lineJoin = "round"; g.lineCap = "round";
-    const horn = () => { g.beginPath(); g.moveTo(26, 110); g.quadraticCurveTo(18, 44, 104, 12); g.quadraticCurveTo(64, 50, 78, 110); g.quadraticCurveTo(52, 118, 26, 110); g.closePath(); };
-    horn(); g.lineWidth = 11; g.strokeStyle = "#3a2203"; g.stroke();
-    const grad = g.createLinearGradient(26, 110, 104, 12);
-    grad.addColorStop(0, "#b8730f"); grad.addColorStop(0.45, "#ffcf3d"); grad.addColorStop(1, "#fff4c2");
-    horn(); g.fillStyle = grad; g.fill();
-    // Ridges around the horn
-    g.save(); horn(); g.clip();
-    g.strokeStyle = "rgba(120,70,5,0.55)"; g.lineWidth = 5;
-    [[32, 86, 74, 92], [36, 62, 76, 70], [48, 40, 84, 48]].forEach(([x1, y1, x2, y2]) => { g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2, y1 + 14, x2, y2); g.stroke(); });
-    g.restore();
-    // Shine
+    const bell = () => { g.beginPath(); g.moveTo(64, 20); g.bezierCurveTo(30, 20, 36, 62, 22, 92); g.lineTo(106, 92); g.bezierCurveTo(92, 62, 98, 20, 64, 20); g.closePath(); };
+    bell(); g.lineWidth = 11; g.strokeStyle = "#3a2203"; g.stroke();
+    const grad = g.createLinearGradient(22, 92, 106, 20);
+    grad.addColorStop(0, "#b8730f"); grad.addColorStop(0.5, "#ffcf3d"); grad.addColorStop(1, "#fff4c2");
+    bell(); g.fillStyle = grad; g.fill();
+    g.strokeStyle = "#3a2203"; g.lineWidth = 9; g.beginPath(); g.moveTo(20, 96); g.lineTo(108, 96); g.stroke();
+    g.strokeStyle = "#ffcf3d"; g.lineWidth = 4; g.beginPath(); g.moveTo(22, 96); g.lineTo(106, 96); g.stroke();
+    g.fillStyle = "#3a2203"; g.beginPath(); g.arc(64, 106, 12, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#ffcf3d"; g.beginPath(); g.arc(64, 106, 7, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#ff3b4e"; g.strokeStyle = "#3a2203"; g.lineWidth = 5;
+    g.beginPath(); g.ellipse(48, 18, 14, 8, -0.4, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(80, 18, 14, 8, 0.4, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.arc(64, 20, 6, 0, Math.PI * 2); g.fill(); g.stroke();
     g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 6;
-    g.beginPath(); g.moveTo(36, 96); g.quadraticCurveTo(32, 52, 82, 26); g.stroke();
+    g.beginPath(); g.moveTo(44, 78); g.quadraticCurveTo(46, 50, 56, 36); g.stroke();
     return c;
   }
 
@@ -309,7 +312,7 @@
 
     function collect(item, zoneId) {
       if (item.kind === "stardust") { sfx("stardust"); addStardust(1); api.sparkle(item.sprite.position, 0xffd27a); }
-      else if (item.kind === "horn") { runHorns++; sfx("horn"); addStardust(P.hornStardust); popup("GOLDEN HORN +" + P.hornStardust, "#ffd45a"); api.sparkle(item.sprite.position, 0xffd45a); }
+      else if (item.kind === "horn") { runHorns++; sfx("horn"); addStardust(P.hornStardust); popup("GOLDEN BELL +" + P.hornStardust, "#ffd45a"); api.sparkle(item.sprite.position, 0xffd45a); }
       else {
         runPowerups++;
         sfx("bubble");

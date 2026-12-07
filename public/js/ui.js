@@ -196,13 +196,13 @@
       g.drawImage(I.bubbleCanvas(false, TYPES[type].color), 0, 0, 128, 128); g.drawImage(I.iconCanvas(type, false), 12, 12, 104, 104); g.drawImage(I.bubbleCanvas(true), 0, 0, 128, 128); return c; };
     const items = [
       [canvasImg(I.stardustCanvas(), "pk-ic"), "Gifts", "Every " + P.stardustPerLife + " = an extra life (max " + P.maxLives + ")."],
-      [canvasImg(I.hornCanvas(), "pk-ic"), "Golden Horn", "Rare. Worth " + P.hornStardust + " gifts."],
+      [canvasImg(I.hornCanvas(), "pk-ic"), "Golden Bell", "Rare. Worth " + P.hornStardust + " gifts."],
       [canvasImg(bubble("dash"), "pk-ic"), TYPES.dash.name, "x" + P.dashSpeedMult + " speed and smash through anything for " + P.dashSeconds + " s."],
-      [canvasImg(bubble("magnet"), "pk-ic"), TYPES.magnet.name, "Pulls in gifts and Horns for " + P.magnetSeconds + " s."],
-      [canvasImg(bubble("slow"), "pk-ic"), TYPES.slow.name, "Slows everything down for " + P.slowSeconds + " s."],
-      [canvasImg(bubble("nova"), "pk-ic"), TYPES.nova.name, "Clears every small obstacle on screen."],
+      [canvasImg(bubble("magnet"), "pk-ic"), TYPES.magnet.name, "Pulls in gifts and Bells for " + P.magnetSeconds + " s."],
+      [canvasImg(bubble("slow"), "pk-ic"), TYPES.slow.name, "Freezes time: slows everything for " + P.slowSeconds + " s."],
+      [canvasImg(bubble("nova"), "pk-ic"), TYPES.nova.name, "Blasts every small obstacle on screen."],
       [canvasImg(bubble("radar"), "pk-ic"), TYPES.radar.name, "Outlines obstacles for " + P.radarSeconds + " s. Deep Cosmic Zone only."],
-      [canvasImg(bubble("mystery"), "pk-ic"), TYPES.mystery.name, "A random power-up."],
+      [canvasImg(bubble("mystery"), "pk-ic"), TYPES.mystery.name, "Santa picks a random power-up for you."],
     ];
     $("howPickups").innerHTML = items.map(([ic, n, d]) => '<div class="pk">' + ic + '<div><div class="pk-n">' + esc(n) + '</div><div class="pk-d">' + esc(d) + "</div></div></div>").join("");
     // Page 4: the zones as a path, with their real lengths
