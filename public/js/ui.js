@@ -375,7 +375,18 @@
     $("keyHint").textContent = isTouch ? "" : "SPACE to play · ← → pilot · F full screen";
     ["questBtn", "bankBtn", "workshopBtn"].forEach(id => { const b = $(id); b.classList.toggle("needs-signin", !S.token); b.title = (S.token ? b.dataset.t : b.dataset.t + " (sign in first)"); });
     placeHero();
+    fitHint();
   }
+  // The keyboard hint sits under PLAY; on short windows it would run into the bottom buttons, so hide it whenever the two touch
+  function fitHint() {
+    const hint = $("keyHint"), bar = document.querySelector(".home-bottom");
+    if (!hint || !bar) return;
+    hint.style.visibility = "visible";
+    if (!hint.textContent) return;
+    const a = hint.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    if (a.bottom + 14 > b.top && a.top < b.bottom) hint.style.visibility = "hidden";
+  }
+  addEventListener("resize", () => { if ($("menuPanel").classList.contains("show")) fitHint(); });
   // On tall screens, place the home screen rocket in the gap between PLAY and the bottom buttons
   function placeHero() {
     if (!game || innerWidth >= innerHeight) { game && game.setHeroScreenY(null); return; }

@@ -1104,6 +1104,5 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, .pilot-card:f
 /* ---------- How to play: the Prev/Next row stays visible at the bottom of the screen ---------- */
 .how-nav { position: sticky; bottom: 0; background: linear-gradient(to top, rgba(10,15,30,0.98) 70%, rgba(10,15,30,0)); padding: 12px 0 2px; z-index: 3; }
 .how-page { min-height: 0; }
-@media (max-height: 780px) { .key-hint { display: none; } }   /* short screens: the hint would run into the bottom buttons */
 .ws-grid > *, #wsForm, .ws-l { min-width: 0; }
 .ws-ex { max-width: 100%; }
